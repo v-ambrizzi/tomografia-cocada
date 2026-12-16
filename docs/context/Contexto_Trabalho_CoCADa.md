@@ -1,26 +1,26 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Arquivo:** `Contexto_Trabalho_CoCADa - Claude (11).md`  |  **Versão:** 11  |  **Data:** 16 dez. 2026, 09h18 (horário de Brasília)
+**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (12).md`  |  **Versão:** 12  |  **Data:** 16 dez. 2026, 14h32 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
 **Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
 **Prazo:** tudo (código, resultados e vídeo gravado) deve estar entregue **até 23h59 de 16 dez. 2026**.
-**Estado do projeto:** todas as decisões de modelo, escopo, ferramentas e entrega estão tomadas (seção 10). Próximo passo: iniciar o marco M1 (seção 10.4). Única pendência: divisão do trabalho de codificação (seção 10.3).
+**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0 e M1 concluídos; próximo marco: M2. O repositório inicial e a matriz de raios do E5 foram implementados e verificados; plano de commits e publicação no GitHub está na seção 10.8.
 
 ---
 
 ## 0. Instruções para a IA que receber este documento
 
 1. Leia o documento inteiro antes de responder. Ele é a especificação atual do tema.
-2. **Tema, modelo, regra dos raios, escopo, linguagem, idioma, arquitetura geral e orçamento do vídeo estão decididos (seção 10).** Respeite-os. Resolva as pendências da seção 10.3 propondo e justificando, sem gerar código final nem tratar como aprovado o que o estudante ainda não confirmou.
+2. **Tema, modelo, regra dos raios, escopo, linguagem, idioma, arquitetura geral, orçamento do vídeo e divisão de implementação estão decididos (seção 10).** Respeite-os. A divisão da seção 10.3 foi aprovada; não a reabra. Continue pelo próximo marco pendente da seção 10.4.
 3. O estudante quer **profundidade matemática** e clareza da ligação com o conteúdo de CoCADa. O núcleo é a modelagem `Ax = b`, o espaço nulo, a solução de norma mínima (via QR), mínimos quadrados e os métodos iterativos/gradiente descendente com análise de convergência por autovalores.
 4. Distinga sempre três categorias: **(a)** o que está explicitamente nos materiais da disciplina, **(b)** extensões que exigem estudo adicional e **(c)** fatos que ainda precisam ser verificados. A seção 3 traz a proveniência; as seções 4 e 8 marcam as extensões com **[EXTERNO]**.
 5. **Não afirme** que o método "recupera a imagem verdadeira". Com poucos raios o sistema tem infinitas soluções, e a solução de norma mínima é uma escolha (um critério), não uma recuperação. Veja a seção 7.
 6. O estudante **não quer centrar o trabalho na Parte 2** (PCA, clusterização, K-means). SVD/pseudoinversa podem aparecer, no máximo, como observação.
 7. Mantenha a intenção de portfólio: tudo deve poder ser verificado, reproduzido e documentado.
 8. **Disciplina de escopo (regra do estudante, prioritária):** atenha-se **estritamente** ao que o estudante determinou neste documento. Não proponha casos de teste, verificações, experimentos, demonstrações ou extensões novas, nem amplie o escopo. A profundidade matemática é a do **Caderno CoCADa (Juliana)**, que reflete como o professor apresentou o conteúdo; o livro de Pereira e Paixão tem nível mais alto e **não** deve servir de pretexto para aumentar o escopo (usá-lo apenas para a seção 1.1.5 e o exercício E5). Fontes externas só no estritamente necessário. Se algo não está especificado aqui, não o invente: omita ou pergunte. Detalhes do prazo na seção 10.5.
-9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo, os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF) e diz apenas que as instruções estão nos arquivos. A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e iniciar o próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas.
+9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo e os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF). A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e continuar pelo próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas. A cada nova resposta, gerar a versão seguinte do contexto e do histórico, identificadas como `GPT (n)` e com os contadores incrementados.
 
 ---
 
@@ -351,9 +351,15 @@ Os nomes de módulos acima são o plano; mudanças de nome não alteram o escopo
 
 Se apertar, o primeiro corte é o Jacobi (já opcional) e a parada antecipada; as deduções de QR e de convergência não são reduzidas.
 
-### 10.3. Pendência
+### 10.3. Divisão do trabalho de implementação — RESOLVIDA
 
-1. **Divisão do trabalho de codificação.** O Princípio 1 define que o núcleo não usa funções prontas de biblioteca (a biblioteca só serve de oráculo nos testes). Quem escreve cada parte do código (estudante, IA, ou em conjunto) ainda não foi explicitado; confirmar no início da próxima conversa.
+O estudante aprovou a seguinte divisão:
+
+- **GPT:** propor a arquitetura de cada módulo, elaborar a implementação dos algoritmos conforme o escopo fechado, explicar as decisões matemáticas e revisar a consistência do código e dos resultados.
+- **Estudante:** acompanhar e compreender a implementação, executar os experimentos no próprio ambiente, verificar os resultados, manter o repositório Git/GitHub e realizar os commits após cada etapa entendida e validada.
+- **Regra de autoria e compreensão:** o código não deve ser tratado como caixa-preta. GPT deve explicar as partes relevantes, e o estudante deve ser capaz de justificar a implementação e os resultados na apresentação.
+
+O Princípio 1 permanece inalterado: núcleo próprio; bibliotecas numéricas como oráculos apenas nos testes, nos pontos previstos.
 
 ### 10.4. Marcos de implementação e próximos passos
 
@@ -362,8 +368,8 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 | Marco | Estado | Entregáveis | Concluído quando |
 |---|---|---|---|
 | M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
-| M1 | **Próximo** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_*.py` | `A` por retas discretas com `(0,1),(1,0)` em N = 2 reproduz o E5: `rank = 3`, núcleo `(1,−1,−1,1)`, `x_min = (1.5, 3.5, 2.5, 4.5)` para `b = A·x_true` com `x_true = (2,3,2,5)`. A ordem das linhas pode diferir da do livro; testar por invariantes e por `b = A·x_true` |
-| M2 | Pendente | `src/tomo/phantoms.py` (boneco 5×5), exemplo N = 5 com `k=1` e `k=2` | Projeções e reconstruções do boneco; postos 21 e 25 conforme a tabela da seção 4.4. **Padrão do boneco (leitura provisória da p. 18 do caderno; o estudante deve confirmar olhando a página):** linhas `00000 / 00100 / 01110 / 00100 / 01010` |
+| M1 | **Concluído por GPT (12); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
+| M2 | **Próximo** | `src/tomo/phantoms.py` (boneco 5×5), exemplo N = 5 com `k=1` e `k=2` | Projeções e reconstruções do boneco; postos 21 e 25 conforme a tabela da seção 4.4. **Padrão do boneco (leitura provisória da p. 18 do caderno; o estudante deve confirmar olhando a página):** linhas `00000 / 00100 / 01110 / 00100 / 01010` |
 | M3 | Pendente | Shepp-Logan 64×64 (scikit-image + redimensionamento), `A` esparsa para `k=3` e `k=5`, `tests/test_rank_table.py`, `exp2`, `exp3` | Dimensões e postos da tabela da seção 4.4 reproduzidos; imagens dos fantasmas |
 | M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
 | M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
@@ -390,52 +396,55 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 - **Profundidade:** a do Caderno CoCADa (Juliana): equação normal, Gram-Schmidt e QR, norma mínima, gradiente descendente com `M = I − αH` e autovalores, Gauss-Jacobi/Seidel. O livro de Pereira e Paixão entra apenas pela seção 1.1.5 e pelo exercício E5. Itens marcados **[EXTERNO]** só aparecem no vídeo se forem essenciais.
 - **Ordem de corte, se faltar tempo:** (1) EXP8, EXP9, parada antecipada e o experimento de Gram-Schmidt em N = 64; (2) a varredura `k=1…5` do EXP3 (ficam `k=3` e `k=5`); (3) o nível de ruído de 10%. A distribuição do vídeo e as deduções de QR e de convergência não são cortadas.
 
-### 10.6. Plano de commits (histórico do projeto)
+### 10.6. Histórico dos documentos de contexto
 
-Objetivo: o repositório preserva o histórico completo dos documentos de contexto. Colocar todas as versões em `docs/context/`, **mantendo os nomes de arquivo originais**, em um commit por versão, na ordem cronológica abaixo. Recomenda-se usar a data real do commit (sem retroagir datas); a data original de cada versão pode ir na mensagem.
+Preservar os documentos de contexto e histórico efetivamente disponíveis, sem alterar versões anteriores e mantendo seus nomes originais. Nesta etapa estão disponíveis:
 
-| Ordem | Arquivo | Mensagem sugerida |
-|---|---|---|
-| 0 | (esqueleto) `README.md` provisório, `LICENSE`, `.gitignore`, `pyproject.toml` | `chore: repository skeleton / esqueleto do repositório` |
-| 1 | `Contexto_Trabalho_CoCADa - GPT (1).md` | `docs(context): v1 (GPT) initial context / contexto inicial` |
-| 2 a 7 | `Contexto_Trabalho_CoCADa - Claude (2).md` … `(7).md` | `docs(context): v2 (Claude)` … `v7 (Claude)` (um commit por arquivo) |
-| 8 | `Contexto_Trabalho_CoCADa - Claude (8).md` (versão incompleta, escrita interrompida) | `docs(context): v8 (Claude, incomplete / incompleta)` |
-| 9 | `Contexto_Trabalho_CoCADa - GPT (8).md` | `docs(context): v8 (GPT) alternative branch / versão alternativa` |
-| 10 | `Contexto_Trabalho_CoCADa - Claude (9).md` | `docs(context): v9 (Claude) ray rule confirmed / regra dos raios confirmada` |
-| 11 | `Contexto_Trabalho_CoCADa - Claude (10).md` | `docs(context): v10 (Claude) scope and deadline / escopo e prazo` |
-| 12 | `Contexto_Trabalho_CoCADa - Claude (11).md` + `Historico_Conversa_CoCADa - Claude.md` | `docs(context): v11 (Claude) self-contained context / contexto autossuficiente` |
+- `Contexto_Trabalho_CoCADa - Claude (11).md` — especificação recebida;
+- `Contexto_Trabalho_CoCADa - GPT (12).md` — sucessora atualizada;
+- `Historico_Conversa_CoCADa - Claude (1).md` — histórico recebido;
+- `Historico_Conversa_CoCADa - GPT (2).md` — histórico atualizado.
 
-A ordem entre `Claude (8)` e `GPT (8)` segue o relato do estudante: a versão incompleta do Claude veio primeiro; a do GPT foi gerada depois, a partir do histórico. O conteúdo dos arquivos (2) a (7) e (1) não foi revisto nesta conversa; conferir os nomes antes de commitar.
+Se o estudante possuir versões anteriores (GPT 1, Claude 2–10 etc.), poderá arquivá-las em `docs/context/` com os nomes originais. Não recriar arquivos antigos ausentes nem declarar que foram incluídos sem verificar sua existência. As cópias dos PDFs do livro, caderno e apostila não devem ser publicadas no GitHub; registrar referências bibliográficas e páginas consultadas.
 
-**Depois do histórico, commits de implementação (um por marco, mensagens em inglês no padrão `tipo(escopo): resumo`):**
+O procedimento de versionamento e a sequência de commits do portfólio estão na seção 10.8 e em `docs/portfolio_commits.md`.
 
-| Marco | Mensagem sugerida |
-|---|---|
-| M1 | `feat(rays): integer discrete-line ray matrix and E5 reference test` |
-| M2 | `feat(phantoms): 5x5 stick figure from notebook p.18 and N=5 cases` |
-| M3 | `feat(rays): sparse N=64 matrix, Shepp-Logan, rank/nullity table tests` |
-| M4 | `feat(solvers): Gram-Schmidt QR, min-norm, gradient descent, Gauss-Seidel/Kaczmarz` |
-| M5 | `feat(noise): relative Gaussian noise and robustness experiment` |
-| M6 | `docs: README (PT/EN), math notes, references and figures` |
-| M7 | `docs(video): script and slides` e, na entrega, a tag `v1.0-submission` |
+### 10.7. Plano de execução revisado (16 dez. 2026, 14h32; horário de Brasília)
 
-### 10.7. Plano do dia (proposta, ajustável; horário de Brasília)
+O cronograma iniciado às 09h30 da versão 11 ficou desatualizado. Não tratar os horários antigos como realizados. Restam aproximadamente 9h27 até o prazo final de 23h59. A sequência de execução é:
 
-| Horário | Atividade |
-|---|---|
-| 09h30–10h15 | Repositório, ambiente Python e commits do histórico de contexto (10.6) |
-| 10h15–11h30 | M1 e M2 |
-| 11h30–13h00 | M3 |
-| 13h00–14h00 | Pausa e margem |
-| 14h00–15h30 | M4 |
-| 15h30–16h30 | M5 |
-| 16h30–17h30 | M6: README mínimo PT/EN, figuras finais, push |
-| 17h30–18h30 | Slides e roteiro (distribuição da seção 10.2) |
-| 18h30–20h30 | Gravação e edição leve |
-| 20h30–21h30 | Upload (YouTube não listado ou Drive) e entrega no Classroom |
-| 21h30–23h59 | Margem de segurança; sem trabalho novo |
+1. M2: phantom 5×5 e projeções para `k=1` e `k=2`.
+2. M3: matriz esparsa N=64, Shepp-Logan e postos/núcleos dos casos principais.
+3. M4: solucionadores QR próprio, gradiente descendente e Gauss-Seidel/Kaczmarz no caso autorizado.
+4. M5: ruído relativo gaussiano e experimento de robustez.
+5. M6: documentação mínima reproduzível, referências, testes e publicação do código.
+6. M7: slides, gravação e entrega no Classroom.
 
-Se um bloco atrasar, aplicar a ordem de corte da seção 10.5 antes de comprometer a gravação.
+Aplicar a ordem de corte da seção 10.5 sem ampliar o escopo. Não sacrificar as deduções matemáticas essenciais de QR e convergência. Se não for possível completar tudo com qualidade, registrar honestamente o que foi implementado e priorizar um vídeo correto, com limitações explícitas, em vez de alegar resultados não produzidos.
+
+### 10.8. Portfólio GitHub e desenvolvimento em commits orgânicos
+
+O GitHub será o repositório principal do artefato de portfólio. O histórico deve representar etapas reais de desenvolvimento: commits pequenos, com intenção única, executáveis e verificáveis. **Não retroagir datas, criar commits vazios nem dividir artificialmente alterações para simular uma cronologia falsa.** A sequência abaixo organiza a implementação a partir da criação real do repositório.
+
+| Ordem | Etapa | Arquivos a adicionar | Mensagem sugerida |
+|---|---|---|---|
+| 0 | Estrutura inicial | `.gitignore`, `LICENSE`, `pyproject.toml`, `README.md` | `chore: initialize project structure and Python environment` |
+| 1 | Registro de decisões | versões disponíveis de contexto e histórico em `docs/context/` | `docs(context): preserve project specification and decision history` |
+| 2 | Matriz de raios | `src/tomo/__init__.py`, `src/tomo/rays.py` | `feat(rays): build projection matrix from integer discrete lines` |
+| 3 | Referência E5 | `tests/test_e5.py` | `test(rays): verify the 2x2 tomography reference case` |
+| 4 | EXP1 | `experiments/exp1_e5.py`, `results/exp1_e5.txt` | `feat(experiments): reproduce the E5 projection example` |
+| 5 | M2 | `src/tomo/phantoms.py`, scripts e resultados de EXP2/EXP4 conforme especificação | `feat(phantoms): add the 5x5 notebook phantom and projections` |
+| 6 | M3 | matriz esparsa, `tests/test_rank_table.py`, Shepp-Logan, scripts/resultados EXP2/EXP3 | `feat(rays): support sparse projections for the 64x64 phantom` |
+| 7 | M4 | `src/tomo/solvers.py`, scripts/resultados EXP4/EXP6/EXP7, deduções matemáticas revisadas | `feat(solvers): implement minimum-norm and iterative methods` |
+| 8 | M5 | `src/tomo/noise.py`, EXP5 e resultados | `feat(noise): add reproducible relative Gaussian measurement noise` |
+| 9 | M6 | README PT/EN, `docs/math_pt.md`, `docs/math_en.md`, `docs/references.md`, `CITATION.cff`, `.github/workflows/tests.yml` | `docs: document the mathematical model and reproducible workflow` |
+| 10 | M7 | roteiro e slides em `video/`, referências finais | `docs(video): add presentation script and final slides` |
+
+O roteiro de terminal, com comandos `git add` e `git commit` para cada etapa, está em `docs/portfolio_commits.md`. Após o último commit, criar a tag `v1.0-submission` e publicar `main` e a tag no GitHub.
+
+**Cuidados de publicação:** não incluir `.venv/`, caches, credenciais, arquivos pessoais nem os PDFs integrais dos materiais da disciplina. Não publicar documentos de terceiros cuja distribuição não esteja autorizada. Usar `docs/references.md` para identificar as fontes e as páginas. Antes de tornar o repositório público, conferir autoria, licença, links, documentação e resultados.
+
+**Princípio de apresentação profissional:** o README deve explicar o problema, a formulação matemática, o que foi implementado, como instalar/executar, resultados principais, limitações e referências. A seção matemática deve permitir que um leitor reproduza o raciocínio; os scripts e testes devem permitir reproduzir os resultados. O vídeo pode ser hospedado externamente (YouTube não listado ou Drive) e referenciado no README, sem obrigar o repositório a armazenar o MP4.
 
 ---
 
@@ -479,11 +488,13 @@ O estudante anexa: este arquivo; `Caderno_CoCADa_-_Juliana.pdf`; `Computação_C
 
 > As instruções estão nos arquivos anexos. Leia o documento de contexto inteiro e continue o trabalho a partir dele.
 
-Comportamento esperado da IA: (1) ler o documento por inteiro; (2) resumir em poucas linhas o estado atual e confirmar a hora com o estudante; (3) resolver a pendência da seção 10.3 com uma pergunta curta; (4) iniciar o marco M1 (seção 10.4), respeitando a disciplina de escopo (seções 0 e 10.5), a profundidade do Caderno e o prazo de 23h59 de 16 dez. 2026; (5) nunca reabrir decisões já tomadas nem propor extensões.
+Comportamento esperado da IA: (1) ler o documento por inteiro; (2) resumir brevemente o estado atual; (3) seguir a divisão de implementação aprovada na seção 10.3; (4) continuar do próximo marco pendente na seção 10.4; (5) orientar o estudante na criação e manutenção do portfólio conforme 10.8; (6) respeitar o escopo, a profundidade do Caderno e o prazo de 23h59 de 16 dez. 2026; (7) nunca reabrir decisões tomadas nem propor extensões. A cada resposta, produzir as próximas versões dos arquivos de contexto e histórico (`GPT (13)`, `GPT (3)` na próxima atualização), incrementando os contadores.
 
 ---
 
 ## 13. Resumo executivo
+
+**Estado operacional em GPT (12):** M0 e M1 concluídos; M2 é o próximo marco. A divisão de implementação está aprovada e o plano de commits do portfólio está na seção 10.8.
 
 Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade; em geral, com direções de soma `s < N`, o núcleo tem dimensão `(N−s)²` (observado). Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).
 
@@ -496,3 +507,14 @@ Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simpl
 - **Esclarecimento técnico derivado da tabela da seção 4.4:** em N = 64 com `k=3` as linhas de `A` são redundantes, então a norma mínima vem do gradiente descendente com `x⁰ = 0` (validado por `pinv`/`lstsq`); com `k=5` o posto é completo e vale QR de `A`.
 - **Pendência restante:** divisão do trabalho de codificação.
 - **Arquivo complementar:** `Historico_Conversa_CoCADa - Claude.md` (resumo cronológico da conversa que gerou este documento).
+
+
+## 15. Registro da versão 12 (GPT)
+
+- **Recebido do estudante:** aprovação da divisão de implementação proposta (GPT desenvolve/explica/revisa; estudante acompanha/executa/verifica e mantém Git/GitHub) e solicitação de orientação explícita sobre a construção do portfólio, incluindo arquivos e mensagens por commit.
+- **Decisão registrada:** seção 10.3 deixa de ser pendência; a divisão foi aprovada.
+- **Implementação realizada em GPT (12):** `src/tomo/rays.py`, `tests/test_e5.py` e `experiments/exp1_e5.py` para M1, acompanhados de estrutura inicial do projeto. O teste de referência passou (`1 passed`) e o script imprimiu a matriz e `b=(5,7,4,8)` esperados.
+- **Verificação matemática no M1:** `A` tem posto 3; `(1,-1,-1,1)` pertence ao núcleo; `x_min=(1.5,3.5,2.5,4.5)` satisfaz `Ax=b` e é ortogonal ao gerador do núcleo, caracterizando a solução de norma mínima para este exemplo. A implementação do solucionador QR próprio continua em M4.
+- **Portfólio:** adicionada a seção 10.8 e o arquivo `docs/portfolio_commits.md`, com etapas de commits, arquivos e mensagens. A sequência deve corresponder ao trabalho real e não deve usar datas retroativas.
+- **Próximo passo:** M2 — implementar o phantom 5×5 e suas projeções conforme os parâmetros já aprovados.
+- **Contadores para a próxima atualização:** contexto `GPT (13)` e histórico `GPT (3)`.
