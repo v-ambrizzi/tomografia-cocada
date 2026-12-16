@@ -77,3 +77,13 @@ Data: 16 dez. 2026.
 2. Foi conferido o `pyproject.toml` do pacote inicial: `requires-python = ">=3.11"` e `dependencies = ["numpy==2.3.5"]`. A saída do pip sugere fortemente um interpretador Python antigo demais para essa dependência, mas a versão exata ainda não foi informada.
 3. A recomendação é diagnosticar o interpretador ativo antes de mudar dependências: `python --version`, `python -m pip --version`, `which python` e `which pip`. Se houver Python >=3.11 instalado, recriar o ambiente com esse executável, ativar e instalar novamente.
 4. M1 não foi alterado; M2 ainda não começou. Aguardando a saída dos comandos de diagnóstico e a confirmação da instalação.
+
+
+## 10. Atualização GPT (5) — Linux Mint em máquina compartilhada sem root
+
+1. O estudante informou que `python3.11 --version` retorna `Python 3.11.0rc1`; `python3.12` e `python3.13` não estão instalados.
+2. A criação do ambiente com `python3.11 -m venv .venv` falhou porque `ensurepip` não está disponível. A mensagem do sistema recomenda instalar `python3.11-venv`, mas isso exigiria privilégios administrativos, que o estudante não possui.
+3. Diagnóstico: `3.11.0rc1` é uma versão pré-lançamento (release candidate), não a versão estável 3.11, e não satisfaz com segurança o requisito `>=3.11` do pacote; a dependência `numpy==2.3.5` também requer Python estável compatível. A ausência de `ensurepip` é um segundo problema independente, relacionado ao empacotamento do Python no sistema Debian/Ubuntu.
+4. Procedimento recomendado sem root: instalar `uv` pelo instalador standalone oficial no diretório do usuário; instalar Python 3.12 gerenciado pelo `uv`; criar `.venv` com esse interpretador; instalar o projeto com `uv pip`; executar os testes. Não executar `apt install`/`sudo` nem modificar o Python global.
+5. Foi identificada uma inconsistência no pacote inicial: `README.md` menciona Python 3.10+, enquanto `pyproject.toml` exige Python >=3.11. Para instalação, prevalece `pyproject.toml`; corrigir o README numa revisão do pacote.
+6. M1 continua sendo o marco atual. M2 só deve começar após o estudante confirmar que o ambiente instala e `python -m pytest` passa.

@@ -557,3 +557,18 @@ Foi inspecionado o `pyproject.toml` do pacote inicial: o projeto declara `requir
 Orientação: não alterar a dependência nem o requisito do projeto antes do diagnóstico. Se houver Python 3.11 ou superior instalado, recriar `.venv` explicitamente com esse interpretador (`python3.11 -m venv .venv`, ou versão superior disponível), ativar e instalar novamente. Se não houver, identificar a versão do Linux Mint e instalar/selecionar um Python compatível.
 
 Estado: M1 permanece entregue no pacote inicial; instalação no computador do estudante ainda pendente. Próxima ação depende da saída dos comandos de diagnóstico.
+
+
+---
+
+## Registro de atualização — GPT (15)
+
+### Ambiente Linux Mint sem privilégios de administrador
+
+O estudante informou que o sistema disponibiliza `python3.11` como `Python 3.11.0rc1`, sem Python 3.12/3.13. Essa versão é uma release candidate, anterior à versão estável 3.11; portanto, não deve ser tratada como Python 3.11 final para satisfazer `requires-python = ">=3.11"`. A tentativa de `python3.11 -m venv .venv` falhou porque o pacote `ensurepip`/`python3.11-venv` não está instalado no sistema. O estudante não possui privilégios de root, então não deve tentar `apt install` nem usar `sudo`.
+
+Procedimento recomendado sem root: instalar o gerenciador `uv` no espaço do próprio usuário pelo instalador oficial; usar `uv python install 3.12` para obter um CPython 3.12 estável gerenciado em diretório do usuário; criar `.venv` com `uv venv --python 3.12 .venv`; instalar dependências com `uv pip install --python .venv/bin/python -e ".[dev]"`; executar `python -m pytest`. A instalação e o Python gerenciado não alteram o Python do sistema.
+
+Observação de documentação: o README do ZIP inicial dizia Python 3.10+, mas o `pyproject.toml` declara `requires-python = ">=3.11"`. O requisito efetivo do pacote é o do `pyproject.toml`; corrigir o README para >=3.11 em atualização do pacote.
+
+Estado: M1 segue implementado no ZIP inicial, mas a instalação/testes no Linux Mint ainda precisam ser confirmados. Não avançar M2 antes de confirmar a execução dos testes.
