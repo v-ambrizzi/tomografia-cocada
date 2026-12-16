@@ -30,3 +30,6 @@ docs/portfolio_commits.md
 !results/exp6_gradient_descent_e5.txt
 !results/exp6_gradient_descent_e5.png
 !results/exp7_method_comparison_5x5.txt
+
+!results/exp5_noise_robustness.txt
+!results/exp5_noise_robustness.png

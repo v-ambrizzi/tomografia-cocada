@@ -4,7 +4,7 @@
 
 Este repositório documenta uma implementação reproduzível dos conceitos de sistemas lineares, posto, núcleo, solução de norma mínima, mínimos quadrados e métodos iterativos estudados em Computação Científica e Análise de Dados (CoCADa, UFRJ).
 
-> **Estado atual:** M4 em validação — solucionadores QR próprios para casos pequenos, gradiente descendente e Gauss-Seidel/Kaczmarz no caso exato consistente. M1–M3 permanecem validados pelo estudante.
+> **Estado atual:** M5 em validação — ruído gaussiano relativo nas medições e comparação de reconstruções por mínimos quadrados. M1–M4 permanecem validados pelo estudante.
 
 ## Modelo
 
@@ -35,6 +35,7 @@ python experiments/exp_m2_phantom_5x5.py
 python experiments/exp2_axis_projections.py
 python experiments/exp3_shepp_logan_projections.py
 python experiments/exp4_minimum_norm_5x5.py
+python experiments/exp5_noise_robustness.py
 python experiments/exp6_gradient_descent_e5.py
 python experiments/exp7_method_comparison_5x5.py
 python -m pytest -q
@@ -44,6 +45,7 @@ python -m pytest -q
 - **M2:** phantom binário 5×5 do Caderno CoCADa, com projeções `k=1` e `k=2`.
 - **EXP2/EXP3:** projeções com mais direções, phantom Shepp–Logan 64×64, matrizes esparsas e análise de posto/núcleo.
 - **EXP4:** reconstrução de norma mínima do phantom 5×5 com `k=1`. A diferença em relação à imagem verdadeira pertence ao núcleo e, portanto, não altera as medições.
+- **EXP5:** ruído gaussiano relativo de 0%, 1% e 5% nas medições do phantom 5×5 com `k=2`; compara gradiente descendente e QR de mínimos quadrados usando a mesma realização de ruído.
 - **EXP6:** gradiente descendente no E5. O experimento compara o fator de contração previsto pelos autovalores positivos de `A.T @ A` com a convergência numérica e exibe um passo acima de `2/lambda_max`.
 - **EXP7:** comparação, no caso exato do phantom 5×5 com `k=1`, entre QR de norma mínima, gradiente descendente, Gauss-Seidel em `A A.T` e Kaczmarz cíclico. Os tempos dependem da máquina.
 
@@ -52,10 +54,11 @@ python -m pytest -q
 - `minimum_norm_solution_qr`: seleciona linhas independentes por Gram-Schmidt modificado, fatora `A_ind.T = Q R` e calcula `x_min = Q (R.T)^(-1) b_ind` por substituição triangular.
 - `least_squares_qr`: usa Gram-Schmidt modificado nas colunas de uma matriz de posto-coluna completo e resolve `R x = Q.T b`.
 - `gradient_descent`: minimiza `0.5 * ||A x - b||²` por produtos matriz-vetor; aceita matrizes densas e esparsas. Com `x0=0`, converge para a solução de mínimos quadrados de norma mínima quando o passo respeita `0 < alpha < 2/lambda_max`.
+- `add_relative_gaussian_noise`: gera uma perturbação reproduzível `epsilon = rho * ||b|| * z / ||z||`, devolvendo medições limpas, ruído e medições perturbadas.
 - `gauss_seidel_gram`: aplica Gauss-Seidel a `(A A.T)y=b` e retorna `x=A.T y`. No caso exato consistente estudado, suas atualizações coincidem com as projeções cíclicas de Kaczmarz.
 - `kaczmarz`: aplica diretamente as projeções sucessivas nas equações (linhas de `A`).
 
-QR e Gauss-Seidel são usados apenas nos casos pequenos. Não se forma uma fatoração densa para `N=64`. Gauss-Seidel/Kaczmarz não são usados para dados inconsistentes com ruído; esse caso é tratado no M5 por mínimos quadrados com gradiente descendente.
+QR e Gauss-Seidel são usados apenas nos casos pequenos. Não se forma uma fatoração densa para `N=64`. Gauss-Seidel/Kaczmarz não são usados para dados inconsistentes com ruído; esse caso é tratado por mínimos quadrados com gradiente descendente. O modelo de ruído, a métrica de reconstrução e as limitações estão descritos em `docs/m5_noise_pt.md`.
 
 ## Escopo e limitações
 

@@ -1,0 +1,20 @@
+EXP5 — Robustez da reconstrução diante de ruído gaussiano relativo
+Phantom: boneco binário 5x5 do Caderno CoCADa; direções: k=2.
+A.shape = (80, 25)
+A.nnz = 200
+rank(A) = 25
+seed = 20261216
+alpha_GD = 0.005000000000
+trace(A.T A) = 200; lambda_max <= trace(A.T A)
+A mesma realização de ruído, para cada rho, é fornecida ao GD e ao QR.
+
+rho | ||epsilon||/||b|| | LS residual | relative image error | GD iterations | GD-QR distance
+0% | 0.000000000000e+00 | 2.031443172895e-09 | 3.689724607175e-10 | 931 | 9.762092458370e-10
+1% | 1.000000000000e-02 | 7.404463409129e-02 | 9.248759453190e-03 | 931 | 9.799936297514e-10
+5% | 5.000000000000e-02 | 3.702231704565e-01 | 4.624379742413e-02 | 932 | 9.754306396865e-10
+
+Interpretação:
+- rho=0 reproduz a solução exata do phantom, salvo erro de arredondamento.
+- rho>0 geralmente torna o sistema inconsistente; por isso o critério é mínimos quadrados.
+- O erro da imagem é medido contra o phantom verdadeiro e não deve ser confundido com o resíduo de medição.
+- GD e QR recebem exatamente o mesmo vetor de medições perturbadas em cada nível.
