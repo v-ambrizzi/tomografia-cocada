@@ -371,8 +371,8 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 | M1 | **Concluído por GPT (13); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
 | M2 | **Validado pelo estudante** | `src/tomo/phantoms.py`, `directions_for_order(k)`, `experiments/exp_m2_phantom_5x5.py`, `tests/test_phantom_5x5.py` | O estudante informou `3 passed` para o conjunto de testes. Para N = 5: `k=1` gera `A` de dimensão 28×25 e posto 21; `k=2` gera 80×25 e posto 25. M2 cobre phantom e projeções; **não** inclui reconstrução, reservada a M4. |
 | M3 | **Validado pelo estudante** | Shepp–Logan 64×64, matriz CSR, posto GF(2), testes e EXP2/EXP3 | O estudante confirmou seis testes aprovados e os resultados dos experimentos no Linux Mint. Referências: k=3: A=(3410,4096), nnz=65.536, posto real de referência 2727 e nulidade 1369; k=5: A=(13898,4096), nnz=163.840, posto completo 4096. |
-| M4 | **Implementação preparada por GPT (18); aguardando validação local** | `src/tomo/solvers.py`, `tests/test_solvers.py`, `docs/m4_methods_pt.md`, EXP4, EXP6, EXP7 e resultados | QR próprio (norma mínima e mínimos quadrados em casos pequenos); gradiente descendente; Gauss-Seidel em `AAᵀy=b` e Kaczmarz no caso exato consistente, com derivação; comparação. Dez testes passaram no ambiente de desenvolvimento e os três experimentos geraram resultados. |
-| M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
+| M4 | **Validado pelo estudante** | `src/tomo/solvers.py`, `tests/test_solvers.py`, `docs/m4_methods_pt.md`, EXP4, EXP6, EXP7 e resultados | O estudante confirmou os dez testes, os três experimentos e a correção da divergência entre `main` e `origin/main`. QR, gradiente descendente e Gauss-Seidel/Kaczmarz ficam validados. |
+| M5 | **Implementado por GPT (19); aguardando validação local** | `src/tomo/noise.py`, `tests/test_noise.py`, `experiments/exp5_noise_robustness.py`, `docs/m5_noise_pt.md` e resultados | Perturbação gaussiana relativa em `ρ ∈ {0, 1%, 5%}`, semente fixa e a mesma realização compartilhada entre gradiente descendente e QR. Vinte e um testes passaram no ambiente de desenvolvimento; EXP5 foi executado. |
 | M6 | Pendente | README PT/EN, `docs/math_pt.md`, `docs/references.md`, figuras em `results/` | Reexecução a partir das instruções do README e testes passando |
 | M7 | Pendente | Slides, gravação, edição, upload e entrega | Vídeo de ~19 min entregue no Classroom |
 
@@ -639,3 +639,28 @@ Data: 16 dez. 2026, 18h32 (horário de Brasília).
 12. **Próximo passo:** aplicar o pacote M4, atualizar instalação editável se necessário, executar dez testes e os três experimentos. Depois de validar e reconciliar `origin/main`, publicar M4. O próximo marco é M5 (ruído gaussiano relativo).
 
 **Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (19).md` e `Historico_Conversa_CoCADa - GPT (9).md`.
+
+
+---
+
+## Registro de atualização — GPT (19)
+
+### M4 validado pelo estudante e M5 implementado para validação
+
+Data: 16 dez. 2026 (horário de Brasília).
+
+1. **M4 validado pelo estudante:** o estudante confirmou que os dez testes integrados M1–M4 e os experimentos EXP4, EXP6 e EXP7 passaram em seu Linux Mint. Informou também que a divergência entre a branch local `main` e `origin/main` foi corrigida. M4 passa a ser considerado concluído e publicado, sem necessidade de repetir a etapa de reconciliação.
+2. **Escopo M5:** implementar ruído gaussiano relativo nas medições, usando exatamente a especificação `epsilon = rho * ||b||_2 * z / ||z||_2`, com `z ~ N(0,I)` e `rho ∈ {0, 1%, 5%}`. A semente deve ser fixa e a mesma realização de ruído deve ser reutilizada ao comparar métodos.
+3. **Escolha do caso EXP5:** usar o phantom binário 5×5 com `k=2`. Nesse caso, `A` tem dimensão 80×25, 200 elementos não nulos e posto-coluna completo 25. A escolha evita misturar o efeito do ruído com ambiguidade de núcleo: sem ruído, a imagem é unicamente determinada; com ruído, o sistema fica em geral inconsistente e o objetivo é mínimos quadrados.
+4. **API de ruído:** `src/tomo/noise.py` define `NoiseSample` e `add_relative_gaussian_noise`. A função valida o vetor de medições, `rho` e a semente; devolve medições limpas, perturbação e medições ruidosas. A perturbação é gerada uma única vez e o objeto retornado é usado pelos dois métodos comparados. Para `rho=0`, a perturbação é exatamente zero. Se `b=0`, ela também é zero conforme a definição relativa.
+5. **Métodos comparados:** EXP5 fornece o mesmo `b_noisy` a `gradient_descent` (matriz CSR) e `least_squares_qr` (matriz densa pequena). O QR é uma segunda implementação própria de referência; não se removem linhas nem se usa Gauss-Seidel/Kaczmarz em medições inconsistentes com ruído.
+6. **Passo do gradiente:** como `A` tem entradas 0/1, `trace(AᵀA)=||A||_F²=nnz(A)=200`, e `lambda_max(AᵀA) <= trace(AᵀA)`. Foi escolhido `alpha=1/200=0.005`, que respeita a condição suficiente `0 < alpha < 2/lambda_max`.
+7. **Parâmetros reproduzíveis:** níveis `rho=(0, 0.01, 0.05)` e semente `20261216`. A mesma direção aleatória normalizada é utilizada entre níveis (a semente é reiniciada para cada `rho`); apenas a amplitude muda. Dentro de cada nível, GD e QR recebem exatamente o mesmo vetor perturbado.
+8. **Resultados EXP5 no ambiente de desenvolvimento:** `rho=0`: resíduo de mínimos quadrados `2.031443172895e-09`, erro relativo da imagem `3.689724607175e-10`, GD em 931 iterações. `rho=1%`: `||epsilon||/||b||=0.01`, resíduo `7.404463409129e-02`, erro relativo da imagem `9.248759453190e-03`, GD em 931 iterações. `rho=5%`: razão `0.05`, resíduo `3.702231704565e-01`, erro relativo `4.624379742413e-02`, GD em 932 iterações. A distância entre GD e QR ficou aproximadamente `9.8e-10` nos três casos. Os valores de erro de imagem não devem ser confundidos com o resíduo de medição.
+9. **Testes:** `tests/test_noise.py` cobre norma relativa, reprodutibilidade, ruído zero, medições nulas e rejeição de entradas inválidas, além de uma verificação de reconstrução sem ruído e equivalência GD/QR com ruído. A suíte integrada M1–M5 passou internamente com `21 passed`.
+10. **Regressão dos experimentos:** foram executados internamente EXP1, o script auxiliar de M2, EXP2, EXP3, EXP4, EXP5, EXP6 e EXP7; todos terminaram com sucesso. EXP5 produz `results/exp5_noise_robustness.txt` e `results/exp5_noise_robustness.png`.
+11. **Documentação:** `docs/m5_noise_pt.md` explica a fórmula, reprodutibilidade, escolha de `N=5,k=2`, passo do gradiente, interpretação das métricas e limitações. `README.md`, `src/tomo/__init__.py` e `.gitignore` foram atualizados; o `.gitignore` libera os dois resultados selecionados do EXP5.
+12. **Pacote e portfólio:** foi preparado `tomografia-cocada-m5-update.zip`, complementar à árvore M4 validada. O guia externo passa a `portfolio_commits - GPT (5).md` e não deve ser incluído no repositório. Os commits continuam separados entre documentos de contexto/histórico e implementação M5.
+13. **Estado:** M0–M4 concluídos e validados pelo estudante; M5 implementado e validado apenas no ambiente de desenvolvimento, aguardando execução pelo estudante no Linux Mint e publicação. Depois disso, avançar para M6 (documentação final bilíngue, referências, figuras e reprodutibilidade) e M7 (slides/roteiro/vídeo).
+
+**Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (20).md` e `Historico_Conversa_CoCADa - GPT (10).md`.

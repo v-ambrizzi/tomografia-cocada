@@ -130,3 +130,18 @@ Data: 16 dez. 2026, 18h32 (horário de Brasília).
 9. Próxima etapa: o estudante aplica M4, executa dez testes e EXP4/EXP6/EXP7, confere o repositório remoto e faz os commits; depois avançar a M5 (ruído).
 
 Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conversa_CoCADa - GPT (8).md`.
+
+
+## 13. Atualização GPT (9) — M4 validado e M5 preparado
+
+1. O estudante confirmou que os dez testes integrados M1–M4 e os três experimentos do M4 passaram no Linux Mint. Também informou que a divergência entre `main` e `origin/main` foi corrigida. M4 fica concluído.
+2. M5 implementa perturbação gaussiana relativa `epsilon = rho * ||b|| * z / ||z||`, com `z ~ N(0,I)` e níveis `rho = 0%, 1%, 5%`. O parâmetro controla a norma total do vetor de ruído em relação à norma das medições.
+3. EXP5 utiliza o phantom 5×5 com `k=2`, `A` de dimensão 80×25, 200 elementos não nulos e posto-coluna completo 25. Assim, o caso limpo tem solução única e a comparação evidencia o impacto do ruído sem ambiguidade de núcleo.
+4. `add_relative_gaussian_noise` em `src/tomo/noise.py` retorna `NoiseSample` contendo vetor limpo, perturbação e vetor ruidoso. Semente fixa `20261216`; a mesma realização por nível é compartilhada entre gradiente descendente e QR.
+5. EXP5 compara `gradient_descent` sobre CSR e `least_squares_qr` em forma densa pequena; ambos resolvem o mesmo problema de mínimos quadrados com o mesmo `b_noisy`. Gauss-Seidel/Kaczmarz não são utilizados em medições ruidosas inconsistentes.
+6. Passo GD: `alpha=0.005`, usando `lambda_max(A.T A) <= trace(A.T A)=nnz(A)=200`, portanto satisfaz a condição suficiente de convergência.
+7. Resultados internos: `rho=0`: erro relativo da imagem `3.6897e-10`; `rho=1%`: `9.2488e-3`; `rho=5%`: `4.6244e-2`. Os resíduos LS para 1%/5% são `7.4045e-2` e `3.7022e-1`. GD e QR diferem por cerca de `9.8e-10`; GD convergiu em 931/931/932 iterações para 0/1/5%.
+8. Foram adicionados `tests/test_noise.py`, `experiments/exp5_noise_robustness.py`, `docs/m5_noise_pt.md`, saídas em `results/`, exportações em `src/tomo/__init__.py` e atualização do README e `.gitignore`.
+9. A suíte M1–M5 passou internamente com `21 passed`; todos os experimentos EXP1–EXP7 e o script auxiliar de M2 foram executados. O M5 ainda aguarda validação local do estudante.
+10. O pacote complementar é `tomografia-cocada-m5-update.zip`; o guia externo é `portfolio_commits - GPT (5).md`, que permanece fora do GitHub. Os commits recomendados são um documental (Contexto GPT19 e Histórico GPT9) e outro de implementação M5.
+11. Após o estudante validar/publicar M5, o próximo marco é M6 (documentação final) e depois M7 (apresentação e vídeo).
