@@ -542,3 +542,18 @@ Test-Path .\.venv\Scripts\Activate.ps1
 Se o ambiente ainda não existir, criá-lo com `py -m venv .venv` (ou `python -m venv .venv`). Se a política de execução bloquear o script, usar apenas para a sessão atual `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` e então ativar novamente. Alternativa sem alterar política: executar diretamente ` .\.venv\Scripts\python.exe -m pip install -e ".[dev]" ` e ` .\.venv\Scripts\python.exe -m pytest `.
 
 A ativação não é obrigatória; chamar o executável do ambiente diretamente garante que pip e pytest sejam executados no ambiente correto.
+
+
+---
+
+## Registro de atualização — GPT (14)
+
+### Instalação do ambiente no Linux Mint
+
+O estudante migrou para um computador com Linux Mint. A criação e ativação do ambiente virtual (`python -m venv .venv` e `source .venv/bin/activate`) funcionaram, mas `python -m pip install -e ".[dev]"` falhou ao resolver `numpy==2.3.5`.
+
+Foi inspecionado o `pyproject.toml` do pacote inicial: o projeto declara `requires-python = ">=3.11"` e dependência `numpy==2.3.5`. A lista de versões ignoradas pelo pip, incluindo versões que exigem Python >=3.8, indica fortemente que o interpretador dentro do ambiente virtual é antigo demais (ou que o pip está associado a um interpretador diferente do esperado). Ainda é necessário confirmar a versão efetiva com `python --version` e `python -m pip --version`.
+
+Orientação: não alterar a dependência nem o requisito do projeto antes do diagnóstico. Se houver Python 3.11 ou superior instalado, recriar `.venv` explicitamente com esse interpretador (`python3.11 -m venv .venv`, ou versão superior disponível), ativar e instalar novamente. Se não houver, identificar a versão do Linux Mint e instalar/selecionar um Python compatível.
+
+Estado: M1 permanece entregue no pacote inicial; instalação no computador do estudante ainda pendente. Próxima ação depende da saída dos comandos de diagnóstico.

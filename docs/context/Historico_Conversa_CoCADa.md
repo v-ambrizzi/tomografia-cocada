@@ -67,3 +67,13 @@ Foi apresentado um pacote inicial `tomografia-cocada-m1.zip`, contendo a impleme
 O estudante relatou erro ao executar `.venv\Scripts\Activate.ps1`, pois o PowerShell interpretou `.venv` como módulo/comando. Causa provável: ausência do prefixo `.` de caminho relativo. Orientação: usar ` .\.venv\Scripts\Activate.ps1 `. Antes, confirmar raiz do projeto com `Get-Location` e existência do script com `Test-Path .\.venv\Scripts\Activate.ps1`. Se a pasta não existir, criar com `py -m venv .venv`. Se houver bloqueio de política de execução, usar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` apenas na sessão. Alternativamente, não ativar e chamar diretamente ` .\.venv\Scripts\python.exe -m pip install -e ".[dev]" ` e ` .\.venv\Scripts\python.exe -m pytest `.
 
 Estado: aguardando confirmação de ativação/instalação do ambiente para prosseguir com M2.
+
+
+## 9. Atualização GPT (4) — ambiente Python no Linux Mint
+
+Data: 16 dez. 2026.
+
+1. O estudante informou que migrou para Linux Mint. A criação do ambiente virtual (`python -m venv .venv`) e sua ativação (`source .venv/bin/activate`) funcionaram, mas a instalação editável com `python -m pip install -e ".[dev]"` falhou ao tentar resolver `numpy==2.3.5`.
+2. Foi conferido o `pyproject.toml` do pacote inicial: `requires-python = ">=3.11"` e `dependencies = ["numpy==2.3.5"]`. A saída do pip sugere fortemente um interpretador Python antigo demais para essa dependência, mas a versão exata ainda não foi informada.
+3. A recomendação é diagnosticar o interpretador ativo antes de mudar dependências: `python --version`, `python -m pip --version`, `which python` e `which pip`. Se houver Python >=3.11 instalado, recriar o ambiente com esse executável, ativar e instalar novamente.
+4. M1 não foi alterado; M2 ainda não começou. Aguardando a saída dos comandos de diagnóstico e a confirmação da instalação.
