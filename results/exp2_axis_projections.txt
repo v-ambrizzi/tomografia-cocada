@@ -1,0 +1,7 @@
+EXP2 — N=64, raios horizontais e verticais
+A.shape = (128, 4096)
+A.nnz = 8192
+rank_GF2 = 127 (rank real = 2N-1 pela dependência entre as somas)
+nullity = 3969
+max_abs(A @ ghost) = 0.0
+ghost = tabuleiro alternado (+1/-1), com soma zero em cada linha e coluna

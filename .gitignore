@@ -17,3 +17,10 @@ results/*
 .idea/
 .DS_Store
 Thumbs.db
+!results/exp2_axis_projections.txt
+!results/exp2_axis_projections.png
+!results/exp3_rank_table.txt
+!results/exp3_shepp_logan_projections.png
+
+# External portfolio planning guide (keep outside the GitHub repository)
+docs/portfolio_commits.md

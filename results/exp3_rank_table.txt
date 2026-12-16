@@ -1,0 +1,19 @@
+EXP3 — Shepp–Logan 64×64 e adição de direções
+N=64, k=3
+directions = 16
+A.shape = (3410, 4096)
+A.nnz = 65536
+rank_GF2_lower_bound = 2727
+rank_real_reference = 2727
+nullity_real_reference = 1369
+||b||_2 = 196.3694824189
+
+N=64, k=5
+directions = 40
+A.shape = (13898, 4096)
+A.nnz = 163840
+rank_GF2_lower_bound = 4096
+rank_real_reference = 4096
+nullity_real_reference = 0
+||b||_2 = 250.3080696505
+

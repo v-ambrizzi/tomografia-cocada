@@ -23,3 +23,25 @@ def stick_figure_5x5() -> np.ndarray:
         ],
         dtype=np.int64,
     )
+
+
+def shepp_logan_64() -> np.ndarray:
+    """Return the standard Shepp-Logan phantom resized to 64x64.
+
+    The source phantom is provided by scikit-image. Resizing is performed
+    with anti-aliasing, preserving its floating-point intensity range.
+    """
+    from skimage.data import shepp_logan_phantom
+    from skimage.transform import resize
+
+    original = shepp_logan_phantom()
+    resized = resize(
+        original,
+        (64, 64),
+        order=1,
+        mode="reflect",
+        anti_aliasing=True,
+        preserve_range=True,
+    )
+    return np.asarray(resized, dtype=np.float64)
+

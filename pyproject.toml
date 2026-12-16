@@ -8,7 +8,12 @@ version = "0.1.0"
 description = "Modelo algébrico de tomografia para o trabalho de CoCADa"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["numpy==2.3.5"]
+dependencies = [
+    "numpy==2.3.5",
+    "scipy==1.17.1",
+    "scikit-image==0.26.0",
+    "matplotlib==3.11.2",
+]
 
 [project.optional-dependencies]
 dev = ["pytest==9.0.2"]

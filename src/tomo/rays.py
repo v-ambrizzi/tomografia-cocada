@@ -115,3 +115,76 @@ def directions_for_order(k: int) -> tuple[tuple[int, int], ...]:
                 directions.append((p, q))
 
     return tuple(directions)
+
+
+def build_sparse_ray_matrix(size: int, directions: Iterable[tuple[int, int]]):
+    """Build the same 0/1 ray matrix as CSR without allocating a dense array.
+
+    The ray grouping and row/column ordering are identical to
+    :func:`build_ray_matrix`. SciPy is used only as the sparse storage format;
+    the discrete-ray membership is computed by this project.
+
+    Args:
+        size: Number of rows and columns of the square image.
+        directions: Coprime integer directions ``(p, q)`` with ``q >= 0``.
+
+    Returns:
+        A ``scipy.sparse.csr_matrix`` with one row per non-empty ray.
+    """
+    from scipy.sparse import coo_matrix
+
+    if isinstance(size, bool) or not isinstance(size, Integral):
+        raise TypeError("size must be an integer")
+    if size <= 0:
+        raise ValueError("size must be positive")
+
+    direction_list = tuple(directions)
+    if not direction_list:
+        raise ValueError("at least one direction is required")
+
+    row_indices: list[int] = []
+    column_indices: list[int] = []
+    next_row = 0
+
+    for direction in direction_list:
+        if len(direction) != 2:
+            raise ValueError("each direction must contain exactly (p, q)")
+
+        p, q = direction
+        if (
+            isinstance(p, bool)
+            or isinstance(q, bool)
+            or not isinstance(p, Integral)
+            or not isinstance(q, Integral)
+        ):
+            raise TypeError("direction components must be integers")
+
+        p, q = int(p), int(q)
+        if q < 0:
+            raise ValueError("q must be nonnegative")
+        if p == 0 and q == 0:
+            raise ValueError("(p, q) cannot be (0, 0)")
+        if q == 0 and p != 1:
+            raise ValueError("when q is zero, p must be one")
+        if gcd(abs(p), q) != 1:
+            raise ValueError("direction components must be coprime")
+
+        # O dict preserva a ordem da primeira ocorrência do raio.
+        ray_rows: dict[int, int] = {}
+        for i in range(int(size)):
+            for j in range(int(size)):
+                c = q * i - p * j
+                if c not in ray_rows:
+                    ray_rows[c] = next_row
+                    next_row += 1
+                row_indices.append(ray_rows[c])
+                column_indices.append(i * int(size) + j)
+
+    values = np.ones(len(row_indices), dtype=np.int64)
+    matrix = coo_matrix(
+        (values, (row_indices, column_indices)),
+        shape=(next_row, int(size) * int(size)),
+        dtype=np.int64,
+    )
+    return matrix.tocsr()
+
