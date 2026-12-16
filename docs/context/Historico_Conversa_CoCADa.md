@@ -102,3 +102,14 @@ Data: 16 dez. 2026.
 9. O próximo passo é adicionar o arquivo de contexto/histórico e então fazer o commit M2, seguindo o guia externo `portfolio_commits - GPT (2).md`.
 
 Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (17).md` e `Historico_Conversa_CoCADa - GPT (7).md`.
+
+
+## 11. Atualização GPT (7) — M2 validado e M3 preparado
+
+1. O estudante aplicou a atualização M2 ao seu repositório e informou que `python -m pytest -q` retornou `3 passed in 0.04s`. Com isso, os testes M1/M2 estão validados pelo estudante.
+2. A sequência prossegue para M3: phantom Shepp–Logan 64×64, construção de matriz de raios esparsa em CSR, EXP2 (raios horizontais/verticais e fantasma quadriculado invisível) e EXP3 (k=3 e k=5).
+3. A implementação adiciona `build_sparse_ray_matrix`, `shepp_logan_64` e `rank_lower_bound_mod2`; este último calcula o posto sobre GF(2), que é limite inferior do posto real. k=5 atinge 4096 e, por isso, prova posto-coluna completo; em k=3, o limite inferior 2727 coincide com a referência de posto numérico, mas a certificação modular isolada não exclui posto real maior.
+4. Resultados de referência: EXP2 N=64, A=(128,4096), nnz=8192, rank=127, nulidade=3969. EXP3 N=64, k=3: A=(3410,4096), nnz=65536, posto numérico de referência 2727, nulidade 1369; k=5: A=(13898,4096), nnz=163840, posto completo 4096, nulidade 0.
+5. No ambiente de desenvolvimento, os seis testes passaram; EXP2 e EXP3 foram executados e produziram dois relatórios textuais e duas figuras PNG. O estudante ainda precisa repetir a instalação/testes/experimentos na máquina Linux Mint, com as versões fixadas no `pyproject.toml`, antes de considerar M3 concluído.
+6. Foi criado o pacote de atualização M3 e o guia externo `portfolio_commits - GPT (3).md`. O guia não deve ser incluído no repositório. A orientação é registrar primeiro o commit documental (Contexto GPT17 e Histórico GPT7) e depois o commit de implementação M3.
+7. Depois da validação e publicação do M3, o próximo marco será M4: solucionadores QR, gradiente descendente, Gauss-Seidel/Kaczmarz e reconstruções dos phantoms.

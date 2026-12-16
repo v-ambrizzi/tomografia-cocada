@@ -1,12 +1,12 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (16).md`  |  **Versão:** 16  |  **Data:** 16 dez. 2026, 17h03 (horário de Brasília)
+**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (17).md`  |  **Versão:** 17  |  **Data:** 16 dez. 2026, 17h03 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
 **Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
 **Prazo:** tudo (código, resultados e vídeo gravado) deve estar entregue **até 23h59 de 16 dez. 2026**.
-**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0 e M1 concluídos e publicados no GitHub; ambiente validado no Linux Mint com uv 0.13.16, Python 3.12.16 e teste E5 aprovado. A implementação de M2 está preparada e aguarda execução/validação pelo estudante. M3 será o próximo marco após a validação de M2.
+**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0, M1 e M2 concluídos no desenvolvimento. O estudante informou que os três testes de M2 passaram (`3 passed`). Ambiente validado no Linux Mint com uv 0.13.16 e Python 3.12.16. A implementação do M3 está preparada por GPT (17), com seis testes passando no ambiente de desenvolvimento e EXP2/EXP3 executados; aguarda validação pelo estudante no Linux Mint e commits.
 
 ---
 
@@ -369,8 +369,8 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 |---|---|---|---|
 | M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
 | M1 | **Concluído por GPT (13); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
-| M2 | **Implementação preparada; aguardando validação local** | `src/tomo/phantoms.py` (boneco 5×5), `directions_for_order(k)` em `rays.py`, `experiments/exp_m2_phantom_5x5.py`, `tests/test_phantom_5x5.py` | O phantom binário da p. 18 é confirmado como `00000 / 00100 / 01110 / 00100 / 01010`. Para N = 5: `k=1` gera `A` de dimensão 28×25 e posto 21; `k=2` gera 80×25 e posto 25. M2 cobre phantom e projeções; **não** inclui reconstrução, reservada a M4. |
-| M3 | Pendente | Phantom Shepp-Logan 64×64 (scikit-image + redimensionamento), suporte a `A` esparsa para N = 64, `tests/test_rank_table.py`, EXP2 e EXP3 | Dimensões e postos da tabela da seção 4.4 reproduzidos para os casos N = 64, `k=3` e `k=5`; imagens dos fantasmas e projeções previstas |
+| M2 | **Validado pelo estudante** | `src/tomo/phantoms.py`, `directions_for_order(k)`, `experiments/exp_m2_phantom_5x5.py`, `tests/test_phantom_5x5.py` | O estudante informou `3 passed` para o conjunto de testes. Para N = 5: `k=1` gera `A` de dimensão 28×25 e posto 21; `k=2` gera 80×25 e posto 25. M2 cobre phantom e projeções; **não** inclui reconstrução, reservada a M4. |
+| M3 | **Implementação preparada em GPT (17); aguardando validação local** | `src/tomo/phantoms.py` (Shepp–Logan 64×64), `src/tomo/rays.py` (matriz CSR), `src/tomo/diagnostics.py` (posto GF(2)), `tests/test_rank_table.py`, EXP2/EXP3 e figuras | Referências: N=64, k=3: A=(3410,4096), nnz=65.536, posto numérico de referência 2727, nulidade 1369; k=5: A=(13898,4096), nnz=163.840, posto completo 4096. Os seis testes passaram no ambiente de desenvolvimento; EXP2 e EXP3 foram executados e geraram relatórios/figuras. |
 | M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
 | M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
 | M6 | Pendente | README PT/EN, `docs/math_pt.md`, `docs/references.md`, figuras em `results/` | Reexecução a partir das instruções do README e testes passando |
@@ -434,7 +434,7 @@ O GitHub será o repositório principal do artefato de portfólio. O histórico 
 | 3 | Referência E5 | `tests/test_e5.py` | `test(rays): verify the 2x2 tomography reference case` |
 | 4 | EXP1 | `experiments/exp1_e5.py`, `results/exp1_e5.txt` | `feat(experiments): reproduce the E5 projection example` |
 | 5 | M2 | `src/tomo/phantoms.py`, `src/tomo/rays.py` (gerador das direções por `k`), `src/tomo/__init__.py`, `tests/test_phantom_5x5.py`, `experiments/exp_m2_phantom_5x5.py`, `results/m2_phantom_5x5.txt`, `.gitignore` e atualização do `README.md` | `feat(phantoms): add 5x5 notebook phantom and N=5 projections` |
-| 6 | M3 | matriz esparsa, `tests/test_rank_table.py`, Shepp-Logan, scripts/resultados EXP2/EXP3 | `feat(rays): support sparse projections for the 64x64 phantom` |
+| 6 | M3 | `pyproject.toml`, `src/tomo/rays.py`, `src/tomo/phantoms.py`, `src/tomo/diagnostics.py`, `src/tomo/__init__.py`, `tests/test_rank_table.py`, `experiments/exp2_axis_projections.py`, `experiments/exp3_shepp_logan_projections.py`, relatórios/figuras em `results/`, `.gitignore` e `README.md` | `feat(rays): support sparse projections for the 64x64 phantom` |
 | 7 | M4 | `src/tomo/solvers.py`, scripts/resultados EXP4/EXP6/EXP7, deduções matemáticas revisadas | `feat(solvers): implement minimum-norm and iterative methods` |
 | 8 | M5 | `src/tomo/noise.py`, EXP5 e resultados | `feat(noise): add reproducible relative Gaussian measurement noise` |
 | 9 | M6 | README PT/EN, `docs/math_pt.md`, `docs/math_en.md`, `docs/references.md`, `CITATION.cff`, `.github/workflows/tests.yml` | `docs: document the mathematical model and reproducible workflow` |
@@ -494,7 +494,7 @@ Comportamento esperado da IA: (1) ler o documento por inteiro; (2) resumir breve
 
 ## 13. Resumo executivo
 
-**Estado operacional em GPT (13):** M0 e M1 concluídos; M2 é o próximo marco. A divisão de implementação está aprovada e o plano de commits do portfólio está na seção 10.8.
+**Estado operacional em GPT (17):** M0, M1 e M2 concluídos; M2 passou nos três testes relatados pelo estudante. M3 foi implementado e testado no ambiente de desenvolvimento (6 testes), com EXP2 e EXP3 executados; aguarda validação local pelo estudante. A divisão de implementação está aprovada e o plano de commits do portfólio está na seção 10.8.
 
 Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade; em geral, com direções de soma `s < N`, o núcleo tem dimensão `(N−s)²` (observado). Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).
 
@@ -592,3 +592,24 @@ Estado: M1 segue implementado no ZIP inicial, mas a instalação/testes no Linux
 10. **Próximo estado:** depois da validação/commit M2, seguir para M3 (Shepp-Logan 64×64, matriz esparsa, EXP2/EXP3 e tabela de postos) e depois M4 (solucionadores e reconstruções).
 
 **Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (17).md` e `Historico_Conversa_CoCADa - GPT (7).md`.
+
+
+---
+
+## Registro de atualização — GPT (17)
+
+### Validação de M2 e implementação de M3
+
+1. **M2 validado pelo estudante:** após aplicar a atualização M2 ao repositório, o estudante executou `python -m pytest -q` e informou `3 passed in 0.04s`. M2 cobre a imagem binária 5×5 do Caderno, direções k=1/k=2 e projeções; reconstrução permanece reservada ao M4.
+2. **M3 — phantom Shepp–Logan:** foi adicionada `shepp_logan_64()` em `src/tomo/phantoms.py`, usando `skimage.data.shepp_logan_phantom` e redimensionamento anti-aliasing para 64×64. A função retorna matriz `float64`.
+3. **Matriz esparsa:** `build_sparse_ray_matrix(size, directions)` foi adicionada a `src/tomo/rays.py`. Ela constrói diretamente uma matriz CSR, sem materializar uma matriz densa intermediária; a regra de associação de pixels aos raios continua sendo implementada pelo projeto. A ordem das linhas segue a mesma convenção da função densa.
+4. **Certificação modular do posto:** `src/tomo/diagnostics.py` introduz `rank_lower_bound_mod2`, que realiza eliminação em GF(2) usando linhas como bitsets inteiros. O posto sobre GF(2) é um limite inferior para o posto real. Para k=5, atingir 4096 prova posto-coluna completo sobre R; para k=3, o limite inferior 2727 coincide com a referência numérica prévia, mas não é, isoladamente, prova de que o posto real seja exatamente 2727.
+5. **EXP2:** com N=64 e raios horizontais/verticais, A tem dimensão 128×4096 e 8192 elementos não nulos. A eliminação em GF(2) retorna 127; como as somas totais nas famílias horizontal e vertical são iguais, há uma dependência real e o posto real é exatamente `2N−1=127`. A nulidade é 3969. O padrão quadriculado alternado (+1/−1) pertence ao núcleo e `A @ ghost = 0`.
+6. **EXP3:** N=64, k=3 tem 16 direções, A=(3410,4096), nnz=65.536, limite inferior GF(2)=2727, posto numérico de referência 2727 e nulidade de referência 1369. N=64, k=5 tem 40 direções, A=(13898,4096), nnz=163.840 e limite inferior GF(2)=4096, provando posto-coluna completo e nulidade zero. Para o phantom Shepp–Logan, `||b||₂` foi 196.3694824189 (k=3) e 250.3080696505 (k=5).
+7. **Arquivos M3:** `src/tomo/diagnostics.py`; funções e exportações em `src/tomo/rays.py`, `src/tomo/phantoms.py` e `src/tomo/__init__.py`; `tests/test_rank_table.py`; `experiments/exp2_axis_projections.py`; `experiments/exp3_shepp_logan_projections.py`; `results/exp2_axis_projections.txt/.png`; `results/exp3_rank_table.txt` e `results/exp3_shepp_logan_projections.png`; atualizações de `pyproject.toml`, `.gitignore` e `README.md`.
+8. **Dependências:** `scipy==1.17.1`, `scikit-image==0.26.0` e `matplotlib==3.11.2` foram adicionadas às dependências, mantendo NumPy e Python >=3.11. O SciPy 1.17.x preserva suporte a Python 3.11–3.14; scikit-image documenta Python >=3.11.
+9. **Validação no ambiente de desenvolvimento:** `python -m pytest -q` resultou em `6 passed in 5.03s`; os scripts EXP2 e EXP3 foram executados e geraram os relatórios e figuras registrados. Essa validação ainda precisa ser repetida pelo estudante no ambiente Linux Mint com as versões fixadas em `pyproject.toml`.
+10. **Portfólio:** o guia de commits permanece externo e passa a chamar-se `portfolio_commits - GPT (3).md`. O M3 deve ser registrado em um commit documental separado e um commit de implementação. Não incluir o guia no GitHub.
+11. **Próximo passo:** o estudante extrai o ZIP complementar do M3 sobre a raiz do repositório, atualiza as dependências com `uv pip install -e ".[dev]"`, executa os seis testes e EXP2/EXP3, revisa os relatórios e figuras, e então cria os commits orientados. Após validar o M3, avançar para M4 (solucionadores e reconstruções).
+
+**Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conversa_CoCADa - GPT (8).md`.
