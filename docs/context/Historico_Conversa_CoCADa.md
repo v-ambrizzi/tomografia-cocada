@@ -113,3 +113,20 @@ Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (17).md` e `Historico_Conver
 5. No ambiente de desenvolvimento, os seis testes passaram; EXP2 e EXP3 foram executados e produziram dois relatórios textuais e duas figuras PNG. O estudante ainda precisa repetir a instalação/testes/experimentos na máquina Linux Mint, com as versões fixadas no `pyproject.toml`, antes de considerar M3 concluído.
 6. Foi criado o pacote de atualização M3 e o guia externo `portfolio_commits - GPT (3).md`. O guia não deve ser incluído no repositório. A orientação é registrar primeiro o commit documental (Contexto GPT17 e Histórico GPT7) e depois o commit de implementação M3.
 7. Depois da validação e publicação do M3, o próximo marco será M4: solucionadores QR, gradiente descendente, Gauss-Seidel/Kaczmarz e reconstruções dos phantoms.
+
+
+## 12. Atualização GPT (8) — M3 validado e preparação de M4
+
+Data: 16 dez. 2026, 18h32 (horário de Brasília).
+
+1. O estudante informou que os seis testes integrados de M1–M3 passaram no Linux Mint e que todos os experimentos foram executados com os resultados esperados. M3 passa a ser considerado validado pelo estudante.
+2. Foi inspecionado o branch `main` do repositório público. As URLs raw recuperadas para `README.md` e `pyproject.toml` ainda mostraram estado M2 e apenas NumPy como dependência, apesar do relato do estudante de que M3 já estava publicado. A divergência deve ser verificada com `git fetch origin`, comparação de `main`/`origin/main` e `git show`; não usar push forçado.
+3. M4 foi implementado em ambiente de desenvolvimento: QR próprio por Gram-Schmidt modificado para solução de norma mínima e mínimos quadrados em casos pequenos; gradiente descendente para `1/2 ||Ax-b||²`; Gauss-Seidel em `AAᵀy=b`; Kaczmarz cíclico; e derivação da equivalência das atualizações no caso exato e consistente.
+4. EXP4 reconstrói o phantom 5×5 com `k=1` pela norma mínima. A diferença para a imagem verdadeira está no núcleo: `||A(x_true-x_min)||₂` é aproximadamente `1.05e-14`.
+5. EXP6, no E5, confirma os autovalores `(0,2,2,4)`, a taxa prevista 0.6 com `alpha=0.4`, convergência em 55 iterações e divergência com `alpha=0.6 > 0.5`.
+6. EXP7 compara QR, gradiente descendente, Gauss-Seidel e Kaczmarz no caso N=5, `k=1`. GS e Kaczmarz convergiram em 24 varreduras e diferiram por aproximadamente `8.63e-16`; GD convergiu em 1678 iterações com o passo conservador `alpha=0.01`. Tempos de execução são dependentes da máquina.
+7. A suíte integrada M1–M4 passou internamente com `10 passed`; os três novos experimentos foram executados e produziram relatórios/figuras. M4 ainda aguarda execução pelo estudante no Linux Mint.
+8. Foram preparados `tomografia-cocada-m4-update.zip` e `portfolio_commits - GPT (4).md`. O guia é externo e não deve ser adicionado ao repositório. O ZIP é complemento sobre a versão M3 existente.
+9. Próxima etapa: o estudante aplica M4, executa dez testes e EXP4/EXP6/EXP7, confere o repositório remoto e faz os commits; depois avançar a M5 (ruído).
+
+Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conversa_CoCADa - GPT (8).md`.

@@ -1,12 +1,12 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (17).md`  |  **Versão:** 17  |  **Data:** 16 dez. 2026, 17h03 (horário de Brasília)
+**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (18).md`  |  **Versão:** 18  |  **Data:** 16 dez. 2026, 18h32 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
 **Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
 **Prazo:** tudo (código, resultados e vídeo gravado) deve estar entregue **até 23h59 de 16 dez. 2026**.
-**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0, M1 e M2 concluídos no desenvolvimento. O estudante informou que os três testes de M2 passaram (`3 passed`). Ambiente validado no Linux Mint com uv 0.13.16 e Python 3.12.16. A implementação do M3 está preparada por GPT (17), com seis testes passando no ambiente de desenvolvimento e EXP2/EXP3 executados; aguarda validação pelo estudante no Linux Mint e commits.
+**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0–M3 foram validados pelo estudante. No Linux Mint, o ambiente usa uv 0.13.16 e Python 3.12.16. O estudante informou que os seis testes do M3 passaram e que EXP1–EXP3 foram executados com os resultados esperados. M4 foi preparado nesta versão; os dez testes passaram no ambiente de desenvolvimento e EXP4/EXP6/EXP7 foram executados. M4 aguarda validação local pelo estudante. A consulta pública realizada nesta resposta ao README e pyproject do branch main ainda exibiu o estado M2; isso conflita com o relato de que M3 foi publicado e precisa ser reconciliado com `git fetch`/`git show origin/main` antes do push de M4 (pode ser atraso de atualização da captura ou divergência local/remota).
 
 ---
 
@@ -20,7 +20,7 @@
 6. O estudante **não quer centrar o trabalho na Parte 2** (PCA, clusterização, K-means). SVD/pseudoinversa podem aparecer, no máximo, como observação.
 7. Mantenha a intenção de portfólio: tudo deve poder ser verificado, reproduzido e documentado.
 8. **Disciplina de escopo (regra do estudante, prioritária):** atenha-se **estritamente** ao que o estudante determinou neste documento. Não proponha casos de teste, verificações, experimentos, demonstrações ou extensões novas, nem amplie o escopo. A profundidade matemática é a do **Caderno CoCADa (Juliana)**, que reflete como o professor apresentou o conteúdo; o livro de Pereira e Paixão tem nível mais alto e **não** deve servir de pretexto para aumentar o escopo (usá-lo apenas para a seção 1.1.5 e o exercício E5). Fontes externas só no estritamente necessário. Se algo não está especificado aqui, não o invente: omita ou pergunte. Detalhes do prazo na seção 10.5.
-9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo e os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF). A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e continuar pelo próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas. A cada nova resposta, gerar a versão seguinte do contexto e do histórico, identificadas como `GPT (n)` e com os contadores incrementados. A versão de contexto vigente é GPT (16) e a de histórico é GPT (6); as próximas são GPT (17) e GPT (7).
+9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo e os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF). A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e continuar pelo próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas. A cada nova resposta, gerar a versão seguinte do contexto e do histórico, identificadas como `GPT (n)` e com os contadores incrementados. A versão de contexto vigente é GPT (18) e a de histórico é GPT (8); as próximas são GPT (19) e GPT (9).
 
 ---
 
@@ -370,8 +370,8 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 | M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
 | M1 | **Concluído por GPT (13); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
 | M2 | **Validado pelo estudante** | `src/tomo/phantoms.py`, `directions_for_order(k)`, `experiments/exp_m2_phantom_5x5.py`, `tests/test_phantom_5x5.py` | O estudante informou `3 passed` para o conjunto de testes. Para N = 5: `k=1` gera `A` de dimensão 28×25 e posto 21; `k=2` gera 80×25 e posto 25. M2 cobre phantom e projeções; **não** inclui reconstrução, reservada a M4. |
-| M3 | **Implementação preparada em GPT (17); aguardando validação local** | `src/tomo/phantoms.py` (Shepp–Logan 64×64), `src/tomo/rays.py` (matriz CSR), `src/tomo/diagnostics.py` (posto GF(2)), `tests/test_rank_table.py`, EXP2/EXP3 e figuras | Referências: N=64, k=3: A=(3410,4096), nnz=65.536, posto numérico de referência 2727, nulidade 1369; k=5: A=(13898,4096), nnz=163.840, posto completo 4096. Os seis testes passaram no ambiente de desenvolvimento; EXP2 e EXP3 foram executados e geraram relatórios/figuras. |
-| M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
+| M3 | **Validado pelo estudante** | Shepp–Logan 64×64, matriz CSR, posto GF(2), testes e EXP2/EXP3 | O estudante confirmou seis testes aprovados e os resultados dos experimentos no Linux Mint. Referências: k=3: A=(3410,4096), nnz=65.536, posto real de referência 2727 e nulidade 1369; k=5: A=(13898,4096), nnz=163.840, posto completo 4096. |
+| M4 | **Implementação preparada por GPT (18); aguardando validação local** | `src/tomo/solvers.py`, `tests/test_solvers.py`, `docs/m4_methods_pt.md`, EXP4, EXP6, EXP7 e resultados | QR próprio (norma mínima e mínimos quadrados em casos pequenos); gradiente descendente; Gauss-Seidel em `AAᵀy=b` e Kaczmarz no caso exato consistente, com derivação; comparação. Dez testes passaram no ambiente de desenvolvimento e os três experimentos geraram resultados. |
 | M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
 | M6 | Pendente | README PT/EN, `docs/math_pt.md`, `docs/references.md`, figuras em `results/` | Reexecução a partir das instruções do README e testes passando |
 | M7 | Pendente | Slides, gravação, edição, upload e entrega | Vídeo de ~19 min entregue no Classroom |
@@ -388,6 +388,8 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 | N = 5, `k=2` | `m = 80`, posto 25 `= n` | QR de `A` e `Rx = Qᵀb` |
 | N = 64, `k=3` | `m = 3410`, posto 2727 `< n = 4096` (linhas redundantes) | Gradiente descendente com `x⁰ = 0` (converge à norma mínima), validado contra `pinv`/`lstsq` como oráculo |
 | N = 64, `k=5` | `m = 13898`, posto 4096 `= n` | QR de `A` (biblioteca) e gradiente descendente |
+
+**Conferência de publicação em 16 dez. 2026:** embora o estudante tenha informado que o repositório foi atualizado após M3, a leitura pública de `https://raw.githubusercontent.com/v-ambrizzi/tomografia-cocada/main/README.md` e `pyproject.toml` nesta resposta ainda retornou o README com estado M2 e somente NumPy em dependências. Antes de publicar M4, executar `git fetch origin` e comparar `main` com `origin/main` (README, pyproject, `src/tomo/diagnostics.py`, `tests/test_rank_table.py`). Não usar `push --force`; reconciliar a divergência ou confirmar se a captura está desatualizada.
 
 ### 10.5. Escopo e prazo (regras do estudante)
 
@@ -435,7 +437,7 @@ O GitHub será o repositório principal do artefato de portfólio. O histórico 
 | 4 | EXP1 | `experiments/exp1_e5.py`, `results/exp1_e5.txt` | `feat(experiments): reproduce the E5 projection example` |
 | 5 | M2 | `src/tomo/phantoms.py`, `src/tomo/rays.py` (gerador das direções por `k`), `src/tomo/__init__.py`, `tests/test_phantom_5x5.py`, `experiments/exp_m2_phantom_5x5.py`, `results/m2_phantom_5x5.txt`, `.gitignore` e atualização do `README.md` | `feat(phantoms): add 5x5 notebook phantom and N=5 projections` |
 | 6 | M3 | `pyproject.toml`, `src/tomo/rays.py`, `src/tomo/phantoms.py`, `src/tomo/diagnostics.py`, `src/tomo/__init__.py`, `tests/test_rank_table.py`, `experiments/exp2_axis_projections.py`, `experiments/exp3_shepp_logan_projections.py`, relatórios/figuras em `results/`, `.gitignore` e `README.md` | `feat(rays): support sparse projections for the 64x64 phantom` |
-| 7 | M4 | `src/tomo/solvers.py`, scripts/resultados EXP4/EXP6/EXP7, deduções matemáticas revisadas | `feat(solvers): implement minimum-norm and iterative methods` |
+| 7 | M4 | `src/tomo/solvers.py`, `tests/test_solvers.py`, `docs/m4_methods_pt.md`, scripts/resultados EXP4/EXP6/EXP7 e atualização do README | `feat(solvers): implement minimum-norm and iterative methods` |
 | 8 | M5 | `src/tomo/noise.py`, EXP5 e resultados | `feat(noise): add reproducible relative Gaussian measurement noise` |
 | 9 | M6 | README PT/EN, `docs/math_pt.md`, `docs/math_en.md`, `docs/references.md`, `CITATION.cff`, `.github/workflows/tests.yml` | `docs: document the mathematical model and reproducible workflow` |
 | 10 | M7 | roteiro e slides em `video/`, referências finais | `docs(video): add presentation script and final slides` |
@@ -613,3 +615,27 @@ Estado: M1 segue implementado no ZIP inicial, mas a instalação/testes no Linux
 11. **Próximo passo:** o estudante extrai o ZIP complementar do M3 sobre a raiz do repositório, atualiza as dependências com `uv pip install -e ".[dev]"`, executa os seis testes e EXP2/EXP3, revisa os relatórios e figuras, e então cria os commits orientados. Após validar o M3, avançar para M4 (solucionadores e reconstruções).
 
 **Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conversa_CoCADa - GPT (8).md`.
+
+
+---
+
+## Registro de atualização — GPT (18)
+
+### M3 validado e M4 implementado para validação
+
+Data: 16 dez. 2026, 18h32 (horário de Brasília).
+
+1. **M3 validado pelo estudante:** o estudante informou que os seis testes passaram no Linux Mint e que todos os experimentos M1–M3 executaram com os resultados esperados. M3 passa a constar como concluído.
+2. **Checagem do repositório remoto:** a leitura pública das versões raw de `README.md` e `pyproject.toml` no branch `main` retornou conteúdo que ainda identifica M2 e contém somente NumPy nas dependências. Isso conflita com a informação de atualização do GitHub. Antes do push de M4, comparar o repositório local com `origin/main` após `git fetch origin`; não sobrescrever nem forçar histórico.
+3. **QR próprio:** `src/tomo/solvers.py` implementa Gram-Schmidt modificado com uma segunda passagem de ortogonalização, seleção determinística de linhas independentes, substituição triangular direta para `A_ind.T = Q R` e substituição retroativa para mínimos quadrados com posto-coluna completo. A solução mínima é conferida no sistema original para rejeitar dados inconsistentes.
+4. **Gradiente descendente:** a rotina minimiza `1/2 ||Ax-b||²`, aceita matrizes densas e CSR e recebe `alpha`, chute inicial, tolerância e limite de iterações. Retorna solução, convergência, resíduos e, opcionalmente, iteradas. O ponto inicial nulo seleciona a solução de mínimos quadrados de norma mínima.
+5. **Gauss-Seidel/Kaczmarz:** implementadas as atualizações de Gauss-Seidel em `AAᵀy=b` e as projeções cíclicas de Kaczmarz. Para sistemas pequenos, exatos e consistentes, a derivação em `docs/m4_methods_pt.md` mostra que cada atualização de coordenada induz a atualização de Kaczmarz. A equivalência não é estendida a dados inconsistentes com ruído.
+6. **EXP4:** reconstrução de norma mínima do phantom 5×5 com `k=1`. `A` tem dimensão 28×25, posto 21 e nulidade 4. O resíduo de `A x_min-b` foi aproximadamente `1.02e-14`; `A(x_true-x_min)` teve norma aproximadamente `1.05e-14`. A imagem reconstruída difere da verdadeira por um elemento do núcleo, e sua norma é menor.
+7. **EXP6:** no E5, os autovalores de referência de `AᵀA` são `(0,2,2,4)`. Com `alpha=0.4`, abaixo de `2/lambda_max=0.5`, a taxa prevista sobre componentes não nulos é `0.6`; o código convergiu em 55 iterações para a solução mínima, com erro de aproximadamente `3.77e-12`. Com `alpha=0.6`, a iteração não convergiu em 30 passos e o erro cresceu para aproximadamente `1.45e5`.
+8. **EXP7:** comparação em N=5, k=1, no mesmo sistema exato. QR, gradiente descendente, Gauss-Seidel em `AAᵀ` e Kaczmarz produziram soluções compatíveis. No ambiente de desenvolvimento, GD encerrou em 1678 iterações com resíduo `3.19e-8`; GS e Kaczmarz em 24 varreduras com resíduos `3.73e-10`; a diferença entre GS e Kaczmarz foi `8.63e-16`. Tempos são dependentes da máquina e não devem ser tratados como benchmark universal.
+9. **Validação interna M4:** a suíte combinada M1–M4 passou com `10 passed`; EXP1, M2, EXP2, EXP3, EXP4, EXP6 e EXP7 foram executados com sucesso no ambiente de desenvolvimento. Ainda falta o estudante reproduzir M4 no Linux Mint.
+10. **Arquivos M4:** `src/tomo/solvers.py`, exportações em `src/tomo/__init__.py`, `tests/test_solvers.py`, `docs/m4_methods_pt.md`, `experiments/exp4_minimum_norm_5x5.py`, `experiments/exp6_gradient_descent_e5.py`, `experiments/exp7_method_comparison_5x5.py`, cinco arquivos de resultados/figuras, `.gitignore` e README.
+11. **Portfólio:** o guia externo passa a `portfolio_commits - GPT (4).md`; continua fora do GitHub. O pacote de atualização M4 é complementar e deve ser extraído sobre a árvore M3 já validada. Os commits serão divididos entre documentação de contexto e implementação M4.
+12. **Próximo passo:** aplicar o pacote M4, atualizar instalação editável se necessário, executar dez testes e os três experimentos. Depois de validar e reconciliar `origin/main`, publicar M4. O próximo marco é M5 (ruído gaussiano relativo).
+
+**Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (19).md` e `Historico_Conversa_CoCADa - GPT (9).md`.
