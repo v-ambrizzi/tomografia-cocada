@@ -1,22 +1,26 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
+**Arquivo:** `Contexto_Trabalho_CoCADa - Claude (11).md`  |  **Versão:** 11  |  **Data:** 16 dez. 2026, 09h18 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
-**Entregável acadêmico:** vídeo de 15 a 20 minutos, referências incluídas
+**Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
-**Estado do projeto (dez. 2026):** tema, modelo, escopo, linguagem (Python) e arquitetura geral decididos (seção 10). Pendências na seção 10.3.
+**Prazo:** tudo (código, resultados e vídeo gravado) deve estar entregue **até 23h59 de 16 dez. 2026**.
+**Estado do projeto:** todas as decisões de modelo, escopo, ferramentas e entrega estão tomadas (seção 10). Próximo passo: iniciar o marco M1 (seção 10.4). Única pendência: divisão do trabalho de codificação (seção 10.3).
 
 ---
 
 ## 0. Instruções para a IA que receber este documento
 
 1. Leia o documento inteiro antes de responder. Ele é a especificação atual do tema.
-2. **Tema, modelo, escopo, linguagem e arquitetura geral estão decididos (seção 10).** Respeite-os. Resolva as pendências da seção 10.3 propondo e justificando, sem gerar código final nem tratar como aprovado o que o estudante ainda não confirmou.
+2. **Tema, modelo, regra dos raios, escopo, linguagem, idioma, arquitetura geral e orçamento do vídeo estão decididos (seção 10).** Respeite-os. Resolva as pendências da seção 10.3 propondo e justificando, sem gerar código final nem tratar como aprovado o que o estudante ainda não confirmou.
 3. O estudante quer **profundidade matemática** e clareza da ligação com o conteúdo de CoCADa. O núcleo é a modelagem `Ax = b`, o espaço nulo, a solução de norma mínima (via QR), mínimos quadrados e os métodos iterativos/gradiente descendente com análise de convergência por autovalores.
 4. Distinga sempre três categorias: **(a)** o que está explicitamente nos materiais da disciplina, **(b)** extensões que exigem estudo adicional e **(c)** fatos que ainda precisam ser verificados. A seção 3 traz a proveniência; as seções 4 e 8 marcam as extensões com **[EXTERNO]**.
 5. **Não afirme** que o método "recupera a imagem verdadeira". Com poucos raios o sistema tem infinitas soluções, e a solução de norma mínima é uma escolha (um critério), não uma recuperação. Veja a seção 7.
 6. O estudante **não quer centrar o trabalho na Parte 2** (PCA, clusterização, K-means). SVD/pseudoinversa podem aparecer, no máximo, como observação.
 7. Mantenha a intenção de portfólio: tudo deve poder ser verificado, reproduzido e documentado.
+8. **Disciplina de escopo (regra do estudante, prioritária):** atenha-se **estritamente** ao que o estudante determinou neste documento. Não proponha casos de teste, verificações, experimentos, demonstrações ou extensões novas, nem amplie o escopo. A profundidade matemática é a do **Caderno CoCADa (Juliana)**, que reflete como o professor apresentou o conteúdo; o livro de Pereira e Paixão tem nível mais alto e **não** deve servir de pretexto para aumentar o escopo (usá-lo apenas para a seção 1.1.5 e o exercício E5). Fontes externas só no estritamente necessário. Se algo não está especificado aqui, não o invente: omita ou pergunte. Detalhes do prazo na seção 10.5.
+9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo, os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF) e diz apenas que as instruções estão nos arquivos. A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e iniciar o próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas.
 
 ---
 
@@ -98,11 +102,38 @@ Fatos (conferidos numericamente em uma checagem independente):
 - Se a imagem verdadeira fosse `x_true = (2, 3, 2, 5)`, ela gera exatamente o mesmo `b` e vale `x_true = x_min + 0.5·n`. **Ou seja: a imagem verdadeira e a de norma mínima são indistinguíveis pelas medições, e a de norma mínima não é a verdadeira.** Esse é o ponto didático central.
 - Adicionando o raio diagonal `x₁ + x₄`, o posto passa a 4 (porque `n·(1,0,0,1) = 2 ≠ 0`) e a solução fica única. Nesse caso, com `b` consistente, o sistema sobredeterminado recupera `x_true`.
 
-### 4.4. Grade N×N apenas com raios horizontais e verticais
-Há `2N` raios. O posto é `2N − 1` (verificado numericamente para N = 3, 4, 5) e a dimensão do núcleo é `(N−1)²`. O núcleo é o conjunto das imagens com **todas as somas de linhas e de colunas nulas**; uma base natural é formada por padrões `+1 −1 / −1 +1` em blocos 2×2. Esboço da prova: as somas de linhas e colunas são `2N` funcionais lineares com uma única relação (a soma total comum), e o resto é independente.
-**Conclusão:** quanto maior a grade, mais fantasmas, em proporção `(N−1)²` de `N²`. Raios em outros ângulos reduzem o núcleo (a dimensão exata para cada conjunto de ângulos deve ser **calculada**, não presumida).
+### 4.4. Regra dos raios (0/1) — retas discretas
 
-**Direções adicionais (achados numéricos).** Considere quatro direções (horizontal, vertical e as duas diagonais), com raios como retas discretas. Posto observado: `N=2 → 4 (= n)`, `N=3 → 9 (= n)`, `N=5 → 21` (de 25), `N=8 → 39` (de 64), `N=16 → 87` (de 256). Para `N ≥ 3` o padrão observado é `rank = 6N − 9` (**conjectura a verificar e demonstrar**). Consequência: em `N = 64`, quatro direções dão posto ≈ 375 de 4096 incógnitas (núcleo de dimensão ≈ 3700), ou seja, a imagem seria quase inteiramente determinada pelo núcleo. Para reconstruir bem em `N = 64`, é preciso **muitas direções**. Com raios definidos pela regra `q·i − p·j = c` (direção `(p,q)`), observou-se posto completo em `N = 8` com direções de `|p|,q ≤ 2` e em `N = 16` com `|p|,q ≤ 3`; isso é compatível com o **critério de Katz** da transformada de Mojette **[EXTERNO, a verificar]**: unicidade se `Σ|pᵢ| ≥ N` ou `Σ qᵢ ≥ N`. Posto completo não implica bom condicionamento; isso deve ser medido.
+**Regra confirmada.** Os pixels são indexados por `(i, j)` com `i, j ∈ {0,…,N−1}`. Uma **direção** é um par de inteiros coprimos `(p, q)` com `q ≥ 0` (e `p = 1` se `q = 0`). Para a direção `(p, q)`, o pixel `(i, j)` pertence ao raio de índice
+$$c = q\,i - p\,j .$$
+Cada raio é o conjunto de pixels com o mesmo `c`; cada raio com pelo menos um pixel gera **uma linha** de `A`, com coeficiente 1 nos pixels do raio e 0 nos demais. Assim `A ∈ {0,1}^{m×n}`, cada pixel entra em exatamente um raio por direção, e `A` é esparsa.
+
+- A regra usa **apenas aritmética inteira**: não há arredondamento nem empates. (Em uma discretização por ângulos reais com `floor(s + 1/2)`, empates em múltiplos de 90° dependem do erro de ponto flutuante de `sin` e `cos`; uma reprodução mostrou que isso altera o número de linhas e o posto. A regra inteira evita esse problema.)
+- Reproduz exatamente os raios horizontais `(0,1)`, verticais `(1,0)` e diagonais `(1,1)`, `(−1,1)` do caderno (p. 18) e do livro (exercício E5), e gera outras inclinações com a mesma regra.
+- **Limitação a declarar:** em inclinações altas, um raio toca pixels espaçados, o que se afasta da geometria real de um feixe. O modelo é uma discretização algébrica, não física.
+- Notação: `k` denota o conjunto de todas as direções coprimas com `|p| ≤ k` e `0 ≤ q ≤ k`. Então `k=1` são 4 direções (horizontal, vertical e as duas diagonais), `k=2` são 8, `k=3` são 16, `k=4` são 24, `k=5` são 40.
+
+**Resultados medidos** (calculados numericamente; servem de valores de referência para os testes do projeto, que não devem acrescentar outros casos):
+
+| Grade | Direções | `m` (raios) | `n` | posto | núcleo | observações |
+|---|---|---|---|---|---|---|
+| N=2 | `(0,1),(1,0)` (como no E5) | 4 | 4 | 3 | 1 | coincide com o exercício E5 |
+| N=2 | `k=1` | 10 | 4 | 4 | 0 | `cond⁺(AᵀA) ≈ 2,3` |
+| N=5 | `k=1` | 28 | 25 | 21 | 4 | |
+| N=5 | `k=2` | 80 | 25 | 25 | 0 | |
+| N=64 | `k=1` | 382 | 4096 | 375 | 3721 | |
+| N=64 | `k=2` | 1142 | 4096 | 1071 | 3025 | |
+| N=64 | `k=3` | 3410 | 4096 | 2727 | 1369 | `cond⁺(AᵀA) ≈ 5,9·10⁶` |
+| N=64 | `k=4` | 6418 | 4096 | 3927 | 169 | `cond⁺(AᵀA) ≈ 8,6·10⁶` |
+| N=64 | `k=5` | 13898 | 4096 | **4096** | 0 | `cond(AᵀA) ≈ 3,9·10³` |
+
+**Padrão observado (conjectura a demonstrar).** Seja `s = Σ|pᵢ| = Σqᵢ` sobre as direções usadas (iguais por simetria). Em todos os casos acima com `s < N`, a dimensão do núcleo é `(N − s)²` e o posto é `N² − (N−s)²`; para `s ≥ N` o posto é completo. Exemplos: `N=64`, `k=1` (`s=3`): núcleo `61² = 3721`; `k=2` (`s=9`): `55²`; `k=3` (`s=27`): `37²`; `k=4` (`s=51`): `13²`; `k=5` (`s=111 ≥ 64`): 0. Isso explica o `rank = 6N−9` com quatro direções (`N² − (N−3)²`). Compatível com o **critério de Katz** da transformada de Mojette **[EXTERNO, a verificar]**: unicidade se `Σ|pᵢ| ≥ N` ou `Σqᵢ ≥ N`.
+
+**Como o posto foi certificado.** Posto numérico por autovalores de `AᵀA` (tolerância relativa `10⁻⁹`) e, de forma exata, o posto de `A` módulo 2 (eliminação em `GF(2)`), que é um **limite inferior** para o posto real: se atinge `n`, existe um menor de ordem `n` com determinante ímpar, logo não nulo, e há posto-coluna completo sobre `R`. Um posto modular menor que `n` **não** determina sozinho o posto real. No caso `N=64`, `k=5`, o `GF(2)` atingiu 4096.
+
+**Posto completo não é estabilidade.** Em `N=64`, `k=3` e `k=4` a parte positiva do espectro de `AᵀA` tem número de condição ~10⁷; só em `k=5` o sistema é bem condicionado (~4·10³). Isso deve ser medido e mostrado (relaciona-se com a taxa do gradiente descendente).
+
+**Os fantasmas.** Os vetores do núcleo são imagens (padrões de tabuleiro e suas generalizações) com soma nula em todos os raios; devem ser exibidos como imagens.
 
 ### 4.5. Existência e unicidade
 - `m < n` ou `rank(A) < n`: se consistente, **infinitas soluções** (`x_p + N(A)`).
@@ -122,7 +153,7 @@ Suponha `A ∈ R^{m×n}` larga e com **linhas LI** (`rank(A) = m`). Fatore `Aᵀ
 $$\boxed{x_{\min} = Q\,(R^{T})^{-1}\,b = Qv,}$$
 que coincide com `x_min = Aᵀ(AAᵀ)⁻¹b`. O passo 2 (decomposição ortogonal) é o argumento geométrico: `x_min` é a única solução que pertence ao espaço gerado pelas linhas de `A` (espaço-linha), ortogonal ao núcleo. Essa formulação via espaço-linha/núcleo é **[EXTERNO/complementar]** em relação ao caderno, que faz a dedução pelo `argmin`.
 
-**Cuidado com a hipótese (ponto técnico importante):** em tomografia, as linhas de `A` costumam ser **linearmente dependentes** (como no E5). O Gram-Schmidt clássico da disciplina assume vetores LI (caderno p. 12). Opções conceituais: (i) remover raios redundantes, caso em que `x_min` é o mesmo, se o sistema for consistente; (ii) tratar a redundância explicitamente (QR com pivoteamento ou pseudoinversa, **[EXTERNO]**). A escolha entre elas é decisão em aberto.
+**Cuidado com a hipótese (ponto técnico importante):** em tomografia, as linhas de `A` costumam ser **linearmente dependentes** (como no E5). O Gram-Schmidt clássico da disciplina assume vetores LI (caderno p. 12). Opções conceituais: (i) remover raios redundantes, caso em que `x_min` é o mesmo, se o sistema for consistente; (ii) tratar a redundância explicitamente (QR com pivoteamento ou pseudoinversa, **[EXTERNO]**). Decisão: a dedução por QR de `Aᵀ` usa um **subconjunto de linhas linearmente independentes** no caso exato e consistente (por exemplo, retirar uma equação redundante do E5). **Não** se removem linhas redundantes do conjunto usado em mínimos quadrados com ruído, pois isso altera o peso relativo das observações; para o sistema completo com ruído usa-se gradiente descendente. QR com pivoteamento/pseudoinversa fica fora do núcleo obrigatório.
 
 ### 4.8. Dados com ruído: mínimos quadrados (Parte 1)
 Modelo realista: `b = Ax_true + ε`. Se `b` não está no espaço-coluna de `A`, não há solução exata. Minimiza-se
@@ -145,8 +176,8 @@ onde `P_{N(A)}` é a projeção ortogonal no núcleo. **Começando em `x⁰ = 0`
 - (No exemplo 2×2, os autovalores de `AAᵀ`, que coincidem com os positivos de `AᵀA`, são `0, 2, 2, 4`.)
 
 **(b) Gauss-Jacobi / Gauss-Seidel.** Esses métodos pedem sistema **quadrado** com diagonal não nula. Candidatos: `AAᵀ y = b` com `x = Aᵀy` (que fornece `x` na forma de espaço-linha, ou seja, de norma mínima), e as equações normais `AᵀAx = Aᵀb`. Pontos a estudar:
-- Gauss-Seidel aplicado a `AAᵀy = b` é **equivalente ao algoritmo de Kaczmarz / ART** (cada passo projeta `x` sobre o hiperplano de um raio). **[EXTERNO]** É resultado conhecido; deve ser **derivado ou verificado** no trabalho, não só citado. Em teste no exemplo 2×2 (mesmo com `AAᵀ` singular, `b` consistente), a iteração convergiu para `x_min`.
-- A convergência para matrizes definidas positivas é tema da apostila (cap. 4.4). Quando `AAᵀ` é só semidefinida (raios redundantes), a garantia usual não se aplica diretamente; a resposta correta é **questão em aberto** a investigar.
+- No caso **exato e consistente**, Gauss-Seidel aplicado a `AAᵀy = b`, com `x = Aᵀy`, produz as mesmas atualizações de projeção por linha do método de Kaczmarz / ART. **[EXTERNO/complementar]** A equivalência será **derivada passo a passo**, nas hipóteses efetivamente usadas. Ela **não** autoriza usar Gauss-Seidel como solver de mínimos quadrados para `b` inconsistente por ruído: nesse caso `AAᵀy = b` pode não ter solução e a iteração pode não convergir ao minimizador. Para o caso ruidoso o método é o gradiente descendente sobre `½‖Ax−b‖²`, com `lstsq` apenas como oráculo de teste.
+- A convergência para matrizes definidas positivas é tema da apostila (cap. 4.4). Quando `AAᵀ` é só semidefinida (raios redundantes), a garantia usual não se aplica diretamente: usar Gauss-Seidel só após estabelecer as hipóteses, ou tratar o caso como investigação experimental.
 - Jacobi: `(AᵀA)ᵢᵢ` é o número de raios que passam pelo pixel `i` (no modelo 0/1), logo é positivo; a convergência exige análise do raio espectral da matriz de iteração (`|autovalores de M| < 1`, caderno p. 38/42).
 
 **(c) Comparações conceituais (a medir):** método direto (QR) vs. Gauss-Seidel/Kaczmarz vs. gradiente descendente, em precisão, custo por iteração, número de iterações até uma tolerância, memória e sensibilidade ao ruído.
@@ -188,7 +219,7 @@ Classificação sugerida: **N** = núcleo (recomendado), **O** = opcional.
 |---|---|---|---|
 | EXP1 | Exemplo 2×2 do livro (exercício E5 do livro), passo a passo (seção 4.3) | Posto, núcleo `(1,−1,−1,1)`, solução de norma mínima vs. imagem verdadeira, efeito do raio diagonal. Serve como **teste de referência** com números exatos. | N |
 | EXP2 | Grade `N×N` com raios horizontais e verticais | `rank = 2N−1`; os fantasmas como imagens; "o que os raios não veem". | N |
-| EXP3 | Acrescentar direções de raios (diagonais, outros ângulos) | Posto crescendo, núcleo encolhendo; quantas direções bastam. | N/O |
+| EXP3 | Acrescentar direções de raios | Posto crescendo e núcleo encolhendo conforme `(N−s)²`; fantasmas como imagens. No N = 64, os casos `k=3` e `k=5` (a varredura `k=1…5` só se houver tempo). | N |
 | EXP4 | Reconstrução por norma mínima de um phantom com poucos ângulos | Artefatos/suavização: a imagem de norma mínima difere da verdadeira por um elemento do núcleo. | N |
 | EXP5 | Ruído nas medições | Inconsistência, mínimos quadrados, erro vs. nível de ruído. | N |
 | EXP6 | Gradiente descendente: verificar `lim x^k = x_min + P_N x⁰`, a taxa `max|1−αλᵢ|`, e divergência para `α > 2/λ_max` | Teoria prevendo o experimento (a "virada" matemática). | N |
@@ -196,7 +227,7 @@ Classificação sugerida: **N** = núcleo (recomendado), **O** = opcional.
 | EXP8 | `x⁰ ≠ 0` | O limite desloca-se por `P_N x⁰`, ou seja, ilustra que a "solução" depende do chute inicial na direção do núcleo. | O |
 | EXP9 | Comparar `x_min` vs. `x` de equações normais resolvidas literalmente (condicionamento) | `cond(AᵀA) = cond(A)²`; quando QR é preferível. | O |
 
-**Fio condutor do experimento (provisório):** EXP1 → EXP2 → EXP4 → EXP5 → EXP6 → EXP7. Isso é um esboço de narrativa, não um plano de implementação nem a estrutura final do vídeo.
+**Escopo mínimo (obrigatório):** EXP1 a EXP7. **EXP8 e EXP9 ficam fora do escopo mínimo** (só se sobrar tempo, o que não se espera). **Fio condutor:** EXP1 → EXP2 → EXP3 → EXP4 → EXP5 → EXP6 → EXP7.
 
 ---
 
@@ -221,7 +252,7 @@ Classificação sugerida: **N** = núcleo (recomendado), **O** = opcional.
 - Mínimos quadrados não negativos; regularização por variação total ou esparsidade.
 - Retroprojeção filtrada / transformada de Radon / teorema da fatia de Fourier, como contraste com a abordagem algébrica.
 - Pseudoinversa e SVD truncada (cuidado: tangencia a Parte 2; usar só como observação).
-- Geometria de raios mais realista (comprimentos de interseção, feixes em leque).
+- Geometria de raios mais realista: comprimentos de interseção, feixes em leque e discretizações por ângulos reais com bins de detector (exigem tratar empates numéricos com cuidado).
 - Gauss-Newton/Newton para modelos não lineares de atenuação (ementa menciona Newton).
 Critério para incluir: só se couber com profundidade; o documento de contexto anterior do estudante já recomenda **poucos experimentos bem analisados** em vez de muitos superficiais.
 
@@ -237,19 +268,34 @@ Intenção do estudante: o artefato deve permanecer disponível, bem documentado
 - resultados reproduzíveis por terceiros;
 - referências completas e histórico de decisões.
 
-### 9.1. Estrutura do repositório (esboço)
+### 9.1. Estrutura do repositório
 
 ```
 tomografia-cocada/
-├── README.md              # português primeiro, inglês depois; resultados-chave e como reproduzir
-├── docs/                  # dedução matemática e registro de decisões (PT principal, EN secundário)
-├── src/tomo/              # matriz A, solvers próprios, phantoms
-├── tests/                 # casos de referência (E5, rank 2N−1) e comparação com bibliotecas
-├── experiments/           # um script por experimento (EXP1…EXP9), semente fixa
-├── results/               # figuras e dados gerados
-└── pyproject.toml         # dependências com versões fixadas
+├── README.md                     # português primeiro, inglês depois; resultados-chave e como reproduzir
+├── LICENSE                       # MIT
+├── CITATION.cff
+├── pyproject.toml                # dependências com versões fixadas
+├── .gitignore
+├── .github/workflows/tests.yml   # roda o pytest a cada push
+├── docs/
+│   ├── context/                  # todas as versões do documento de contexto (seção 10.6)
+│   ├── math_pt.md                # dedução no nível do Caderno (PT); math_en.md (EN, secundário)
+│   └── references.md             # referências com links (seção 11)
+├── src/tomo/
+│   ├── rays.py                   # matriz A por retas discretas, aritmética inteira (seção 4.4)
+│   ├── phantoms.py               # boneco 5×5 e Shepp-Logan N×N
+│   ├── solvers.py                # Gram-Schmidt/QR próprio, norma mínima, gradiente descendente, Gauss-Seidel/Kaczmarz
+│   └── noise.py                  # ruído relativo ρ
+├── tests/
+│   ├── test_e5.py                # exercício E5 (valores exatos)
+│   └── test_rank_table.py        # postos e núcleos da tabela da seção 4.4
+├── experiments/                  # um script por experimento EXP1…EXP7, semente fixa
+├── results/                      # figuras e dados gerados
+└── video/                        # roteiro e slides (o MP4 final não precisa ir ao repositório)
 ```
 
+Os nomes de módulos acima são o plano; mudanças de nome não alteram o escopo.
 
 ---
 
@@ -261,12 +307,15 @@ tomografia-cocada/
 |---|---|
 | Tema | Tomografia: reconstruir uma imagem a partir de projeções (Partes 1 e 3). |
 | Modelo de `A` | `Aᵢⱼ ∈ {0,1}`, como no livro e no caderno. O trabalho **cita explicitamente** as alternativas **[EXTERNO]**: comprimentos de interseção raio-pixel e a medição como logaritmo da atenuação da intensidade (lei de Beer-Lambert), como justificativa da simplificação. |
+| Regra dos raios | **Retas discretas** `c = q·i − p·j` por direção `(p,q)`, em aritmética inteira (seção 4.4). |
+| Direções por grade | **N = 2:** `(0,1),(1,0)` (reproduz o E5) e depois `k=1`. **N = 5:** `k=1` (núcleo 4) e `k=2` (núcleo 0). **N = 64:** `k=3` (aquisição limitada, núcleo 1369) e `k=5` (aquisição completa, posto 4096) como casos principais; varredura `k=1…5` só se houver tempo. |
+| Níveis de ruído | `ρ ∈ {0%, 1%, 5%}`; `10%` como estresse opcional. Para `ρ > 0`: `z ~ N(0,I)`, `ε = ρ‖b‖₂ z/‖z‖₂`, `b_ruidoso = b + ε`; sementes fixas e **a mesma realização de ruído** ao comparar métodos. |
 | Imagens | Duas, sintéticas: o **boneco de palitos do caderno** (p. 18, grade 5×5, binário) e o **Shepp-Logan** (tons de cinza). |
-| Grades | **N = 2** (exemplo exato do livro, seção 1.1.5 e exercício E5, p. impressa 78), **N = 5** (boneco) e **N = 64** (Shepp-Logan, `n = 4096` incógnitas), para mostrar como o aumento de `N` afeta a reconstrução. |
-| Raios redundantes | No caso didático, **removidos** (mantém válido o Gram-Schmidt do caderno, que exige linhas LI). Tratamento explícito (QR com pivoteamento/pseudoinversa) só se sobrar tempo. Nos experimentos com ruído, equação normal e gradiente descendente não exigem posto completo. |
-| Ruído e *inverse crime* | Dois regimes. Experimentos sobre núcleo e norma mínima: dados **sem ruído**, com o *inverse crime* declarado no vídeo (gerar e reconstruir com a mesma `A`). Experimentos de robustez: **ruído gaussiano aditivo em `b`**, em alguns níveis relativos. O *inverse crime* não será quebrado (falta um segundo modelo natural com 0/1); apenas discutido como limitação. |
-| Métodos | **Núcleo:** QR para a norma mínima; gradiente descendente (caderno p. 46–48); Gauss-Seidel sobre `AAᵀy = b`, com **derivação** da equivalência com Kaczmarz. **Opcional:** Jacobi sobre `AᵀA`, como comparação curta. |
-| Extensões | Praticamente nenhuma. Uma frase sobre o que vem depois (não negatividade, Tikhonov, retroprojeção filtrada) e no máximo **uma** extensão pequena **[EXTERNO]**: parada antecipada do gradiente descendente com ruído. |
+| Grades | **N = 2** (exemplo exato do livro, seção 1.1.5 e exercício E5, p. impressa 78), **N = 5** (boneco) e **N = 64** (Shepp-Logan, `n = 4096`), para mostrar como o aumento de `N` afeta a reconstrução. |
+| Raios redundantes | A dedução por QR de `Aᵀ` usa linhas LI no caso exato e consistente (retirando, por exemplo, uma equação redundante do E5). Em mínimos quadrados com ruído **não** se removem linhas; usa-se gradiente descendente, com `lstsq` só como oráculo de teste. |
+| Ruído e *inverse crime* | Dois regimes. Experimentos sobre núcleo e norma mínima: dados **sem ruído**, com o *inverse crime* declarado (gerar e reconstruir com a mesma `A`). Experimentos de robustez: **ruído gaussiano aditivo em `b`**. O *inverse crime* não será quebrado (falta um segundo modelo natural com 0/1); apenas discutido como limitação. |
+| Métodos | **Núcleo:** QR de `Aᵀ` para a norma mínima (sistema exato subdeterminado, linhas LI); gradiente descendente para mínimos quadrados, inclusive com ruído; Gauss-Seidel sobre `AAᵀy = b` **apenas** no caso exato e consistente, com **derivação** da equivalência com Kaczmarz. Jacobi e demais variantes ficam **fora do escopo**. |
+| Extensões | Nenhuma. Apenas uma frase final sobre o que vem depois (não negatividade, Tikhonov, retroprojeção filtrada). A parada antecipada do gradiente descendente só entra se sobrar tempo. |
 | Formato | **Experimentos pré-definidos e reproduzíveis** (figuras e animações geradas por scripts, resultados registrados). Aplicação interativa só como bônus posterior. |
 
 ### 10.2. Tecnologia e organização
@@ -274,13 +323,17 @@ tomografia-cocada/
 | Item | Requisito |
 |---|---|
 | Linguagem | **Python.** |
-| Princípio 1 | **Núcleo próprio, bibliotecas como oráculo.** A construção de `A`, o Gram-Schmidt e a solução `x = Q(Rᵀ)⁻¹b`, o gradiente descendente e o Gauss-Seidel/Kaczmarz são implementados em NumPy pelo estudante. `numpy.linalg.qr`, `scipy.linalg.lstsq` e `numpy.linalg.pinv` entram apenas nos **testes**, para conferir o código próprio. |
-| Bibliotecas | NumPy (núcleo), SciPy (`sparse`, para armazenar `A`), Matplotlib (figuras e animações), scikit-image (apenas para obter e redimensionar o Shepp-Logan), pytest (testes). Sem Jupyter, PyTorch ou frameworks de ML; notebooks só para visualização, se necessário. |
-| Boneco de palitos | Definido **diretamente no código como uma matriz 5×5 de zeros e uns**, copiada do padrão do caderno (p. 18), sem biblioteca nem arquivo de imagem. |
-| Custo em N = 64 | O Gram-Schmidt próprio é adequado para N = 2 e N = 5. Em N = 64 ele fica lento e perde ortogonalidade quando há raios quase dependentes; isso será tratado como **experimento** (Gram-Schmidt próprio vs. QR de biblioteca em estabilidade e tempo). A reconstrução em N = 64 usa o QR de biblioteca ou os métodos iterativos. |
-| Idioma | Trabalho **bilíngue**, com o **português como língua principal** (aparece primeiro) e o **inglês como versão secundária**, em README e documentação. Objetivo primário: acadêmico; secundário: alcance de portfólio. |
+| Princípio 1 | **Núcleo próprio, bibliotecas como oráculo.** A construção de `A`, o Gram-Schmidt e a solução `x = Q(Rᵀ)⁻¹b`, o gradiente descendente e o Gauss-Seidel/Kaczmarz são implementados em NumPy pelo estudante. `numpy.linalg.qr`, `scipy.linalg.lstsq` e `numpy.linalg.pinv` entram apenas nos **testes**. |
+| Bibliotecas | NumPy (núcleo), SciPy (`sparse`), Matplotlib (figuras e animações), scikit-image (apenas para obter e redimensionar o Shepp-Logan), pytest (testes). Sem Jupyter, PyTorch ou frameworks de ML; notebooks só para visualização, se necessário. |
+| Boneco de palitos | Padrão da p. 18 do caderno **transcrito para uma matriz 5×5 de zeros e uns** no código; a imagem é renderizada a partir dessa matriz (não é desenho manual nem arquivo externo). |
+| Custo em N = 64 | O Gram-Schmidt próprio serve para N = 2 e N = 5. Em N = 64 ele fica lento e perde ortogonalidade com raios quase dependentes; isso é tratado como **experimento** (próprio vs. QR de biblioteca em estabilidade e tempo). A reconstrução em N = 64 usa o QR de biblioteca ou os métodos iterativos (o experimento Gram-Schmidt próprio vs. biblioteca em N = 64 só se houver tempo). |
+| Idioma | Trabalho **bilíngue**: **português** como língua principal (primeiro) e **inglês** como versão secundária, em README e documentação. Objetivo primário: acadêmico; secundário: portfólio. |
 | Idioma do código | Identificadores e docstrings em **inglês**; comentários explicativos em **português**. |
-| Orçamento de tempo do vídeo | Total de ~19 min (limite 15–20), distribuído conforme a tabela abaixo. **Princípio:** o professor já domina o conteúdo, então as deduções entram como **recordação objetiva** dos passos essenciais (sem ensinar); o espaço do vídeo valoriza o **que foi produzido** (experimentos, resultados, análises). As deduções não podem faltar, porque a avaliação verifica a ligação com a disciplina. |
+| Reprodutibilidade | Cada experimento roda com um comando, semente e parâmetros registrados; testes com valores conhecidos (o 2×2 do E5 com `x_min = (1.5, 3.5, 2.5, 4.5)`; os postos e núcleos da tabela da seção 4.4); dependências com versões fixadas; integração contínua no GitHub; licença (por exemplo MIT) e `CITATION.cff`. A construção de `A` em aritmética inteira, para que os resultados sejam exatos e reproduzíveis. |
+| Estrutura do repositório | Esboço na seção 9.1. |
+| Orçamento de tempo do vídeo | ~19 min, conforme a tabela abaixo. **Princípio:** o professor já domina o conteúdo; as deduções entram como recordação objetiva dos passos essenciais e não podem faltar (comprovam a ligação com CoCADa); o espaço do vídeo valoriza o que foi produzido (experimentos, resultados, análises). |
+| Gravação e edição do vídeo | Qualquer ferramenta que cumpra o propósito, priorizando rapidez de configuração. Opções: gravação de tela e voz com **OBS Studio** (Windows/macOS/Linux, gratuito, https://obsproject.com/) ou com o gravador nativo do sistema (Windows: Xbox Game Bar, `Win+G`; macOS: `Shift+Cmd+5`). Edição leve (cortar erros e exportar MP4): **Clipchamp** (Windows), **iMovie** (macOS), **Kdenlive** ou **Shotcut** (Linux/Windows/macOS) ou **CapCut**. Caminho mais rápido: gravar em uma ou duas tomadas com slides + figuras/terminal, cortar só os erros e exportar MP4. Slides em Google Slides ou PowerPoint, com as equações escritas no próprio slide. |
+| Entrega do vídeo | Via **Google Classroom**. Preferência do estudante: **link compartilhável** (YouTube como não listado, ou Google Drive com acesso por link). Alternativa: anexar o MP4. **A conferir no Classroom:** se aceita link e o limite de tamanho do arquivo; garantir que o professor tem permissão de visualização. |
 
 **Distribuição do vídeo:**
 
@@ -292,48 +345,154 @@ tomografia-cocada/
 | Norma mínima por QR | 3,5 | `x = Q(Rᵀ)⁻¹b` |
 | Reconstruções | 2 | Boneco, Shepp-Logan, efeito de `N` (2 → 5 → 64) |
 | Ruído e mínimos quadrados | 1,5 | Equação normal, robustez |
-| Iterativos | 3,5 | Gradiente descendente, autovalores, Gauss-Seidel ≡ Kaczmarz |
+| Iterativos | 3,5 | Gradiente descendente, autovalores, Gauss-Seidel/Kaczmarz no caso exato consistente |
 | Conclusões e limites | 1 | O que se afirma e o que não |
 | Referências | 0,5 | |
 
 Se apertar, o primeiro corte é o Jacobi (já opcional) e a parada antecipada; as deduções de QR e de convergência não são reduzidas.
-| Reprodutibilidade | Cada experimento roda com um comando, semente e parâmetros registrados; testes com valores conhecidos (por exemplo, o 2×2 do E5 com `x_min = (1.5, 3.5, 2.5, 4.5)` e `rank = 2N−1`); dependências com versões fixadas; integração contínua no GitHub rodando os testes; licença (por exemplo MIT) e `CITATION.cff`. |
-| Estrutura do repositório (esboço) | Ver seção 9.1. |
 
-### 10.3. Pendências
+### 10.3. Pendência
 
-1. **Convenção do 0/1 para raios** (quais pixels cada raio "toca") e **conjunto de direções** a usar. Há uma proposta em avaliação (seção 4.4): raios como retas discretas `q·i − p·j = c`.
-2. **Níveis de ruído** exatos (por exemplo, 0%, 1%, 5%).
-3. **Ferramentas de hospedagem e de edição/gravação do vídeo.**
+1. **Divisão do trabalho de codificação.** O Princípio 1 define que o núcleo não usa funções prontas de biblioteca (a biblioteca só serve de oráculo nos testes). Quem escreve cada parte do código (estudante, IA, ou em conjunto) ainda não foi explicitado; confirmar no início da próxima conversa.
+
+### 10.4. Marcos de implementação e próximos passos
+
+Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 16 dez. 2026**.
+
+| Marco | Estado | Entregáveis | Concluído quando |
+|---|---|---|---|
+| M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
+| M1 | **Próximo** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_*.py` | `A` por retas discretas com `(0,1),(1,0)` em N = 2 reproduz o E5: `rank = 3`, núcleo `(1,−1,−1,1)`, `x_min = (1.5, 3.5, 2.5, 4.5)` para `b = A·x_true` com `x_true = (2,3,2,5)`. A ordem das linhas pode diferir da do livro; testar por invariantes e por `b = A·x_true` |
+| M2 | Pendente | `src/tomo/phantoms.py` (boneco 5×5), exemplo N = 5 com `k=1` e `k=2` | Projeções e reconstruções do boneco; postos 21 e 25 conforme a tabela da seção 4.4. **Padrão do boneco (leitura provisória da p. 18 do caderno; o estudante deve confirmar olhando a página):** linhas `00000 / 00100 / 01110 / 00100 / 01010` |
+| M3 | Pendente | Shepp-Logan 64×64 (scikit-image + redimensionamento), `A` esparsa para `k=3` e `k=5`, `tests/test_rank_table.py`, `exp2`, `exp3` | Dimensões e postos da tabela da seção 4.4 reproduzidos; imagens dos fantasmas |
+| M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
+| M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
+| M6 | Pendente | README PT/EN, `docs/math_pt.md`, `docs/references.md`, figuras em `results/` | Reexecução a partir das instruções do README e testes passando |
+| M7 | Pendente | Slides, gravação, edição, upload e entrega | Vídeo de ~19 min entregue no Classroom |
+
+**Mapa de experimentos por marco:** EXP1 em M1; EXP2 e EXP3 em M3; EXP4, EXP6 e EXP7 em M4; EXP5 em M5.
+
+**Método aplicável por caso** (derivado da tabela da seção 4.4; confirmar em M4):
+
+| Caso | Situação de `A` | Método |
+|---|---|---|
+| N = 2, `(0,1),(1,0)` | 4 linhas, posto 3 | QR de `Aᵀ` sobre as linhas independentes (o próprio Gram-Schmidt descarta linhas com resíduo ≈ 0), como no E5 |
+| N = 2, `k=1` | `m = 10 > n = 4`, posto 4 | Sistema sobredeterminado com solução única: QR de `A` e `Rx = Qᵀb` (caderno p. 5, 11–13) |
+| N = 5, `k=1` | `m = 28`, posto 21 `< n = 25` | QR de `Aᵀ` sobre 21 linhas independentes (norma mínima) |
+| N = 5, `k=2` | `m = 80`, posto 25 `= n` | QR de `A` e `Rx = Qᵀb` |
+| N = 64, `k=3` | `m = 3410`, posto 2727 `< n = 4096` (linhas redundantes) | Gradiente descendente com `x⁰ = 0` (converge à norma mínima), validado contra `pinv`/`lstsq` como oráculo |
+| N = 64, `k=5` | `m = 13898`, posto 4096 `= n` | QR de `A` (biblioteca) e gradiente descendente |
+
+### 10.5. Escopo e prazo (regras do estudante)
+
+- **Prazo:** código, resultados e vídeo gravado entregues até **23h59 de 16 dez. 2026**. A execução só é viável com escopo fechado.
+- **Escopo estrito:** fazer apenas o que está nas seções 10.1 e 10.2. Nenhum caso de teste, verificação, experimento, visualização ou demonstração além do especificado. Os testes cobrem somente os valores de referência já registrados (exercício E5 e a tabela da seção 4.4).
+- **Profundidade:** a do Caderno CoCADa (Juliana): equação normal, Gram-Schmidt e QR, norma mínima, gradiente descendente com `M = I − αH` e autovalores, Gauss-Jacobi/Seidel. O livro de Pereira e Paixão entra apenas pela seção 1.1.5 e pelo exercício E5. Itens marcados **[EXTERNO]** só aparecem no vídeo se forem essenciais.
+- **Ordem de corte, se faltar tempo:** (1) EXP8, EXP9, parada antecipada e o experimento de Gram-Schmidt em N = 64; (2) a varredura `k=1…5` do EXP3 (ficam `k=3` e `k=5`); (3) o nível de ruído de 10%. A distribuição do vídeo e as deduções de QR e de convergência não são cortadas.
+
+### 10.6. Plano de commits (histórico do projeto)
+
+Objetivo: o repositório preserva o histórico completo dos documentos de contexto. Colocar todas as versões em `docs/context/`, **mantendo os nomes de arquivo originais**, em um commit por versão, na ordem cronológica abaixo. Recomenda-se usar a data real do commit (sem retroagir datas); a data original de cada versão pode ir na mensagem.
+
+| Ordem | Arquivo | Mensagem sugerida |
+|---|---|---|
+| 0 | (esqueleto) `README.md` provisório, `LICENSE`, `.gitignore`, `pyproject.toml` | `chore: repository skeleton / esqueleto do repositório` |
+| 1 | `Contexto_Trabalho_CoCADa - GPT (1).md` | `docs(context): v1 (GPT) initial context / contexto inicial` |
+| 2 a 7 | `Contexto_Trabalho_CoCADa - Claude (2).md` … `(7).md` | `docs(context): v2 (Claude)` … `v7 (Claude)` (um commit por arquivo) |
+| 8 | `Contexto_Trabalho_CoCADa - Claude (8).md` (versão incompleta, escrita interrompida) | `docs(context): v8 (Claude, incomplete / incompleta)` |
+| 9 | `Contexto_Trabalho_CoCADa - GPT (8).md` | `docs(context): v8 (GPT) alternative branch / versão alternativa` |
+| 10 | `Contexto_Trabalho_CoCADa - Claude (9).md` | `docs(context): v9 (Claude) ray rule confirmed / regra dos raios confirmada` |
+| 11 | `Contexto_Trabalho_CoCADa - Claude (10).md` | `docs(context): v10 (Claude) scope and deadline / escopo e prazo` |
+| 12 | `Contexto_Trabalho_CoCADa - Claude (11).md` + `Historico_Conversa_CoCADa - Claude.md` | `docs(context): v11 (Claude) self-contained context / contexto autossuficiente` |
+
+A ordem entre `Claude (8)` e `GPT (8)` segue o relato do estudante: a versão incompleta do Claude veio primeiro; a do GPT foi gerada depois, a partir do histórico. O conteúdo dos arquivos (2) a (7) e (1) não foi revisto nesta conversa; conferir os nomes antes de commitar.
+
+**Depois do histórico, commits de implementação (um por marco, mensagens em inglês no padrão `tipo(escopo): resumo`):**
+
+| Marco | Mensagem sugerida |
+|---|---|
+| M1 | `feat(rays): integer discrete-line ray matrix and E5 reference test` |
+| M2 | `feat(phantoms): 5x5 stick figure from notebook p.18 and N=5 cases` |
+| M3 | `feat(rays): sparse N=64 matrix, Shepp-Logan, rank/nullity table tests` |
+| M4 | `feat(solvers): Gram-Schmidt QR, min-norm, gradient descent, Gauss-Seidel/Kaczmarz` |
+| M5 | `feat(noise): relative Gaussian noise and robustness experiment` |
+| M6 | `docs: README (PT/EN), math notes, references and figures` |
+| M7 | `docs(video): script and slides` e, na entrega, a tag `v1.0-submission` |
+
+### 10.7. Plano do dia (proposta, ajustável; horário de Brasília)
+
+| Horário | Atividade |
+|---|---|
+| 09h30–10h15 | Repositório, ambiente Python e commits do histórico de contexto (10.6) |
+| 10h15–11h30 | M1 e M2 |
+| 11h30–13h00 | M3 |
+| 13h00–14h00 | Pausa e margem |
+| 14h00–15h30 | M4 |
+| 15h30–16h30 | M5 |
+| 16h30–17h30 | M6: README mínimo PT/EN, figuras finais, push |
+| 17h30–18h30 | Slides e roteiro (distribuição da seção 10.2) |
+| 18h30–20h30 | Gravação e edição leve |
+| 20h30–21h30 | Upload (YouTube não listado ou Drive) e entrega no Classroom |
+| 21h30–23h59 | Margem de segurança; sem trabalho novo |
+
+Se um bloco atrasar, aplicar a ordem de corte da seção 10.5 antes de comprometer a gravação.
 
 ---
 
 ## 11. Referências e proveniência
 
+Links conferidos por busca em 16 dez. 2026, salvo onde indicado "conferir".
+
 ### 11.1. Materiais da disciplina
 - UFRJ/SIGA. *ICP248 — Computação Científica e Análise de Dados* (ementa). Consultada em 15 dez. 2026. https://www.siga.ufrj.br/sira/repositorio-curriculo/disciplinas/EB969EC3-0A2A-0890-4824-AA596BC30556.html
-- PEREIRA, J. V. L.; PAIXÃO, J. A. R. *Computação Científica e Análise de Dados*. Rio de Janeiro, 14 out. 2026. Seção 1.1.5 (Tomografia), Figura F7, Exercício E5.
+- PEREIRA, J. V. L.; PAIXÃO, J. A. R. *Computação Científica e Análise de Dados*. Rio de Janeiro, 14 out. 2026. Seção 1.1.5 (Tomografia), Figura F7, Exercício E5 (p. impressa 78).
 - *Caderno CoCADa — Juliana* (anotações manuscritas); páginas listadas na seção 3.
 - TEIXEIRA, M. G. *Apostila de CoCADa*. Abr. 2026. Cap. 4 (Métodos iterativos).
 - *Sugestões de Temas.pdf* (material informal do professor): itens 5(b), 7(f), 85.
 
-### 11.2. Referências externas candidatas (**conferir os dados antes de citar**)
-- Kaczmarz, S. (1937), método de projeções sucessivas (origem do que hoje se chama ART/Kaczmarz).
-- Gordon, Bender & Herman (1970), "Algebraic Reconstruction Techniques (ART)…", *Journal of Theoretical Biology* (ART em tomografia).
-- Kak & Slaney, *Principles of Computerized Tomographic Imaging* (SIAM).
-- Hansen, P. C., *Discrete Inverse Problems: Insight and Algorithms* (SIAM) (regularização, semi-convergência).
-- Trefethen & Bau, *Numerical Linear Algebra*; Boyd & Vandenberghe, *Introduction to Applied Linear Algebra*; Solomon, *Numerical Algorithms* (bibliografia da ementa; verificar quais capítulos tratam de norma mínima, QR e métodos iterativos).
+### 11.2. Tomografia e reconstrução algébrica (problemas semelhantes)
+- Kak, A. C.; Slaney, M. *Principles of Computerized Tomographic Imaging*. SIAM, 2001 (Classics in Applied Mathematics 33; reedição de IEEE Press, 1988). Cópia eletrônica autorizada para uso pessoal: https://engineering.purdue.edu/~malcolm/pct (o capítulo 7 trata de algoritmos de reconstrução algébrica).
+- Gordon, R.; Bender, R.; Herman, G. T. Algebraic Reconstruction Techniques (ART) for three-dimensional electron microscopy and X-ray photography. *Journal of Theoretical Biology*, 29(3), 471–481, 1970. https://doi.org/10.1016/0022-5193(70)90109-8
+- Verbete "Algebraic reconstruction technique" (ART é conhecido como método de Kaczmarz em álgebra linear numérica): https://en.wikipedia.org/wiki/Algebraic_Reconstruction_Technique
+- Kaczmarz, S. Angenäherte Auflösung von Systemen linearer Gleichungen. *Bulletin International de l'Académie Polonaise des Sciences et des Lettres, A*, 35, 355–357, 1937 (conferir dados antes de citar).
+- Shepp, L. A.; Logan, B. F. The Fourier reconstruction of a head section. *IEEE Transactions on Nuclear Science*, 21(3), 21–43, 1974 (conferir dados antes de citar).
+
+### 11.3. Problemas inversos discretos, mínimos quadrados e norma mínima
+- Hansen, P. C. *Discrete Inverse Problems: Insight and Algorithms*. SIAM, 2010. https://epubs.siam.org/doi/book/10.1137/1.9780898718836 (mal condicionamento, regularização e métodos iterativos).
+- Boyd, S.; Vandenberghe, L. *Introduction to Applied Linear Algebra (VMLS)*. https://web.stanford.edu/~boyd/vmls/ (indicado nas Sugestões de Temas; mínimos quadrados e mínimos quadrados com restrições).
+- Trefethen, L. N.; Bau, D. *Numerical Linear Algebra* (bibliografia da ementa; QR e mínimos quadrados). Sem link verificado.
+
+### 11.4. Retas discretas, fantasmas e unicidade (apenas para a conjectura `núcleo = (N−s)²` e o critério de Katz)
+- Katz, M. B. *Questions of Uniqueness and Resolution in Reconstruction from Projections*. Springer, 1978 (conferir dados antes de citar).
+- Fast Mojette Transform for Discrete Tomography (enuncia o critério de Katz e a fórmula do número de bins `|p|(Q−1) + |q|(P−1) + 1`): https://arxiv.org/abs/1006.1965
+- Performance evaluation of the Mojette erasure code for fault-tolerant distributed hot data storage (enuncia o critério de Katz): https://arxiv.org/abs/1504.07038
+
+### 11.5. Software
+- NumPy: https://numpy.org/doc/stable/ — SciPy: https://docs.scipy.org/doc/scipy/ — pytest: https://docs.pytest.org/ — Matplotlib: https://matplotlib.org/stable/
+- scikit-image, `skimage.data.shepp_logan_phantom` (imagem 400×400 em tons de cinza, a redimensionar para 64×64): https://scikit-image.org/docs/stable/api/skimage.data.html
 
 ---
 
-## 12. Prompt de continuidade (copie como primeira mensagem de uma nova conversa, junto com este arquivo)
+## 12. Prompt para a nova conversa
 
-> Estou desenvolvendo o trabalho final de Computação Científica e Análise de Dados (CoCADa, UFRJ). Leia o documento de contexto anexado e trate-o como a especificação atual do tema: **tomografia — reconstruir uma imagem a partir de projeções**, ligando Parte 1 (sistemas lineares, núcleo, norma mínima, QR, mínimos quadrados) e Parte 3 (métodos iterativos, gradiente descendente, autovalores e convergência). O entregável é um vídeo de 15 a 20 minutos com referências, avaliado pela profundidade matemática e pela ligação clara com o conteúdo da disciplina; também quero que o resultado vire um artefato de portfólio profissional bem documentado e reproduzível. Não quero centrar o trabalho em PCA, clusterização ou K-means.
->
-> **Importante: tema, modelo, escopo, linguagem (Python) e arquitetura geral estão decididos (seção 10). Resolva as pendências da seção 10.3 propondo e justificando, e não gere código final nem trate como aprovado o que eu ainda não confirmei.** Distinga sempre o que está nos materiais da disciplina do que é extensão, e verifique antes de afirmar qualquer equivalência ou resultado de convergência. Comece resumindo, com suas palavras, o problema, as decisões da seção 10 e as pendências.
+O estudante anexa: este arquivo; `Caderno_CoCADa_-_Juliana.pdf`; `Computação_Científica_e_Análise_de_Dados.pdf` (Pereira e Paixão); `Apostila_CoCADa_-_Marcello.pdf`; `Sugestões_de_Temas.pdf`; e, se quiser, `Historico_Conversa_CoCADa - Claude.md`. Mensagem sugerida:
+
+> As instruções estão nos arquivos anexos. Leia o documento de contexto inteiro e continue o trabalho a partir dele.
+
+Comportamento esperado da IA: (1) ler o documento por inteiro; (2) resumir em poucas linhas o estado atual e confirmar a hora com o estudante; (3) resolver a pendência da seção 10.3 com uma pergunta curta; (4) iniciar o marco M1 (seção 10.4), respeitando a disciplina de escopo (seções 0 e 10.5), a profundidade do Caderno e o prazo de 23h59 de 16 dez. 2026; (5) nunca reabrir decisões já tomadas nem propor extensões.
 
 ---
 
 ## 13. Resumo executivo
 
-Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade. Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).
+Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade; em geral, com direções de soma `s < N`, o núcleo tem dimensão `(N−s)²` (observado). Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).
+
+---
+
+## 14. Registro da versão 11
+
+- **Recebido do estudante:** entrega do vídeo via Google Classroom (preferência por link: YouTube não listado ou Drive); pedido de ferramentas fáceis de gravação/edição; pedido de referências com links e de fontes para problemas semelhantes; hora de início: 09h18 de 16 dez. 2026.
+- **Adicionado:** estrutura do repositório (9.1), ferramentas e entrega (10.2), marcos com entregáveis e método aplicável por caso (10.4), plano de commits (10.6), plano do dia (10.7), referências com links (11), prompt para a nova conversa (12) e item de autossuficiência na seção 0.
+- **Esclarecimento técnico derivado da tabela da seção 4.4:** em N = 64 com `k=3` as linhas de `A` são redundantes, então a norma mínima vem do gradiente descendente com `x⁰ = 0` (validado por `pinv`/`lstsq`); com `k=5` o posto é completo e vale QR de `A`.
+- **Pendência restante:** divisão do trabalho de codificação.
+- **Arquivo complementar:** `Historico_Conversa_CoCADa - Claude.md` (resumo cronológico da conversa que gerou este documento).
