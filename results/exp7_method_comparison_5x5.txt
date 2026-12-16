@@ -1,0 +1,17 @@
+EXP7 — Comparação de métodos no phantom 5x5 (k=1)
+A.shape = (28, 25)
+A.nnz = 100
+alpha_GD = 0.010000000000 (bound: lambda_max <= trace(A.T A) = 100)
+CSR_storage_bytes = 1316
+dense_A_storage_bytes = 5600
+dense_AAT_storage_bytes_for_GS = 6272
+
+method | sweeps_or_solves | seconds_machine_dependent | residual_norm | distance_to_QR
+QR minimum norm | 1 | 0.00143542 | 7.561739797479e-15 | 0.000000000000e+00
+Gradient descent | 1678 | 0.04399804 | 3.187778322003e-08 | 3.630609262891e-08
+Gauss-Seidel on A A.T | 24 | 0.00095044 | 3.731510975347e-10 | 2.792393003034e-10
+Kaczmarz | 24 | 0.00084915 | 3.731511939178e-10 | 2.792392313159e-10
+
+||x_GS - x_Kaczmarz||_2 = 6.350051998419e-16
+Gauss-Seidel on A A.T and cyclic Kaczmarz use the same row order and initial vector x0=0.
+Execution times depend on the machine and are reported only as an observation, not as a universal benchmark.

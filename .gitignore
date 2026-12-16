@@ -24,3 +24,9 @@ Thumbs.db
 
 # External portfolio planning guide (keep outside the GitHub repository)
 docs/portfolio_commits.md
+
+!results/exp4_minimum_norm_5x5.txt
+!results/exp4_minimum_norm_5x5.png
+!results/exp6_gradient_descent_e5.txt
+!results/exp6_gradient_descent_e5.png
+!results/exp7_method_comparison_5x5.txt

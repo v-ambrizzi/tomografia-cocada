@@ -1,0 +1,17 @@
+EXP6 — Gradiente descendente e autovalores (referência E5)
+eigenvalues(A.T @ A) = [-6.6613381478e-16  2.0000000000e+00  2.0000000000e+00  4.0000000000e+00]
+lambda_max_positive = 4.000000000000
+stable_alpha = 0.400000
+stable_alpha_limit = 0.500000
+predicted_contraction_factor = 0.600000000000
+stable_iterations = 55
+stable_converged = True
+stable_solution_error = 3.771205831522e-12
+stable_residual_norm = 7.542411140093e-12
+unstable_alpha = 0.600000
+unstable_threshold = 0.500000
+unstable_iterations = 30
+unstable_converged = False
+unstable_final_error = 1.452085941329e+05
+
+Nota: o autovalor zero produz mu=1 nas direções do núcleo; começando em x0=0, esse componente é nulo e o limite é x_min.
