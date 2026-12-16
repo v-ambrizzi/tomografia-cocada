@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tomografia-cocada"
+version = "0.1.0"
+description = "Modelo algébrico de tomografia para o trabalho de CoCADa"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
