@@ -83,3 +83,35 @@ def build_ray_matrix(
         all_rows.extend(ray_rows.values())
 
     return np.vstack(all_rows)
+
+
+
+def directions_for_order(k: int) -> tuple[tuple[int, int], ...]:
+    """Return all primitive directions in the project's order-``k`` set.
+
+    The set contains ``(1, 0)`` and every integer pair ``(p, q)`` satisfying
+    ``|p| <= k``, ``1 <= q <= k`` and ``gcd(|p|, q) == 1``.
+
+    Args:
+        k: Positive integer that bounds the absolute direction components.
+
+    Returns:
+        Directions in deterministic order: ``(1, 0)`` first, followed by
+        increasing ``q`` and then increasing ``p``.
+
+    Raises:
+        TypeError: If ``k`` is not an integer.
+        ValueError: If ``k`` is not positive.
+    """
+    if isinstance(k, bool) or not isinstance(k, Integral):
+        raise TypeError("k must be an integer")
+    if k <= 0:
+        raise ValueError("k must be positive")
+
+    directions = [(1, 0)]
+    for q in range(1, int(k) + 1):
+        for p in range(-int(k), int(k) + 1):
+            if gcd(abs(p), q) == 1:
+                directions.append((p, q))
+
+    return tuple(directions)

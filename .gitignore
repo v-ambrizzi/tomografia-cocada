@@ -10,6 +10,7 @@ venv/
 results/*
 !results/.gitkeep
 !results/exp1_e5.txt
+!results/m2_phantom_5x5.txt
 
 # Editors and operating systems
 .vscode/
