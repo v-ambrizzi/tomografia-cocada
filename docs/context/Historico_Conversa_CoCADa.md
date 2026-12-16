@@ -1,6 +1,6 @@
 # Histórico da conversa — Trabalho final de CoCADa (resumo cronológico)
 
-> Histórico resumido, não transcrição literal. Esta versão incorpora a atualização GPT (2), de 16 dez. 2026, 14h32 (horário de Brasília). A especificação vigente é `Contexto_Trabalho_CoCADa - GPT (12).md`; este arquivo registra decisões e ações realizadas.
+> Histórico resumido, não transcrição literal. Esta versão incorpora a atualização GPT (3), de 16 dez. 2026, 14h32 (horário de Brasília). A especificação vigente é `Contexto_Trabalho_CoCADa - GPT (12).md`; este arquivo registra decisões e ações realizadas.
 
 ## 1. Pedido inicial
 O estudante precisa produzir o trabalho final da disciplina **Computação Científica e Análise de Dados** (UFRJ): uma aplicação, apresentação ou vídeo (15 a 20 min, com referências) que mostre uma aplicação de qualquer assunto da disciplina, avaliado pela profundidade matemática e pela ligação com o conteúdo. Também quer transformar o trabalho em portfólio profissional (repositório documentado). Quer evitar a Parte 2 (PCA, clusterização, K-means). Materiais enviados: Caderno CoCADa (Juliana, manuscrito), Apostila (Marcello), livro de Pereira e Paixão e Sugestões de Temas do professor.
@@ -40,7 +40,7 @@ O estudante precisa produzir o trabalho final da disciplina **Computação Cient
 Todas as decisões tomadas; próximo passo é o marco **M1** (matriz `A` e teste do exercício E5). Pendência única: divisão do trabalho de codificação.
 
 
-## 8. Atualização GPT (2) — divisão de implementação, portfólio e M1
+## 8. Atualização GPT (3) — divisão de implementação, portfólio e M1
 
 Data: 16 dez. 2026, 14h32 (horário de Brasília).
 
@@ -52,4 +52,18 @@ Data: 16 dez. 2026, 14h32 (horário de Brasília).
 6. O teste `tests/test_e5.py` passou (`1 passed`). Ele verifica a matriz de referência, `b=(5,7,4,8)`, posto 3 (usando rotina numérica apenas no teste), vetor do núcleo `(1,-1,-1,1)`, consistência de `x_min=(1.5,3.5,2.5,4.5)` e ortogonalidade da solução ao núcleo.
 7. O script `experiments/exp1_e5.py` foi executado e imprimiu a matriz e medições previstas. O resultado textual foi registrado em `results/exp1_e5.txt`.
 8. O estado foi atualizado: M0 e M1 concluídos; M2 é o próximo marco. O prazo permanece 23h59 de 16 dez. 2026.
-9. Os arquivos sucessores desta atualização são `Contexto_Trabalho_CoCADa - GPT (12).md` e `Historico_Conversa_CoCADa - GPT (2).md`. Na próxima atualização, os contadores devem avançar para GPT (13) e GPT (3).
+9. Os arquivos sucessores desta atualização são `Contexto_Trabalho_CoCADa - GPT (12).md` e `Historico_Conversa_CoCADa - GPT (3).md`. Na próxima atualização, os contadores devem avançar para GPT (13) e GPT (3).
+
+
+## 8. Continuação — GPT (3)
+
+### 8.1 Divisão do trabalho e portfólio
+O estudante aprovou a divisão: GPT estrutura a arquitetura, propõe e revisa implementações e explica as decisões; o estudante executa no próprio ambiente, acompanha o código e mantém o repositório e os commits. Foi reforçada a intenção de transformar o projeto em portfólio, com GitHub, documentação reproduzível e commits por etapas reais, sem datas retroativas nem commits artificiais.
+
+### 8.2 M1 e pacote inicial
+Foi apresentado um pacote inicial `tomografia-cocada-m1.zip`, contendo a implementação inicial da matriz de raios, teste do E5, experimento e roteiro de commits. O caso 2×2 reproduz as medições `b=(5,7,4,8)`, posto 3, núcleo gerado por `(1,-1,-1,1)` e solução de norma mínima `(1.5,3.5,2.5,4.5)`.
+
+### 8.3 Suporte ao PowerShell
+O estudante relatou erro ao executar `.venv\Scripts\Activate.ps1`, pois o PowerShell interpretou `.venv` como módulo/comando. Causa provável: ausência do prefixo `.` de caminho relativo. Orientação: usar ` .\.venv\Scripts\Activate.ps1 `. Antes, confirmar raiz do projeto com `Get-Location` e existência do script com `Test-Path .\.venv\Scripts\Activate.ps1`. Se a pasta não existir, criar com `py -m venv .venv`. Se houver bloqueio de política de execução, usar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` apenas na sessão. Alternativamente, não ativar e chamar diretamente ` .\.venv\Scripts\python.exe -m pip install -e ".[dev]" ` e ` .\.venv\Scripts\python.exe -m pytest `.
+
+Estado: aguardando confirmação de ativação/instalação do ambiente para prosseguir com M2.

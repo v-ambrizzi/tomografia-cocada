@@ -1,7 +1,7 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (12).md`  |  **Versão:** 12  |  **Data:** 16 dez. 2026, 14h32 (horário de Brasília)
+**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (13).md`  |  **Versão:** 12  |  **Data:** 16 dez. 2026, 14h32 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
 **Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
@@ -368,7 +368,7 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 | Marco | Estado | Entregáveis | Concluído quando |
 |---|---|---|---|
 | M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
-| M1 | **Concluído por GPT (12); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
+| M1 | **Concluído por GPT (13); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
 | M2 | **Próximo** | `src/tomo/phantoms.py` (boneco 5×5), exemplo N = 5 com `k=1` e `k=2` | Projeções e reconstruções do boneco; postos 21 e 25 conforme a tabela da seção 4.4. **Padrão do boneco (leitura provisória da p. 18 do caderno; o estudante deve confirmar olhando a página):** linhas `00000 / 00100 / 01110 / 00100 / 01010` |
 | M3 | Pendente | Shepp-Logan 64×64 (scikit-image + redimensionamento), `A` esparsa para `k=3` e `k=5`, `tests/test_rank_table.py`, `exp2`, `exp3` | Dimensões e postos da tabela da seção 4.4 reproduzidos; imagens dos fantasmas |
 | M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
@@ -401,7 +401,7 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 Preservar os documentos de contexto e histórico efetivamente disponíveis, sem alterar versões anteriores e mantendo seus nomes originais. Nesta etapa estão disponíveis:
 
 - `Contexto_Trabalho_CoCADa - Claude (11).md` — especificação recebida;
-- `Contexto_Trabalho_CoCADa - GPT (12).md` — sucessora atualizada;
+- `Contexto_Trabalho_CoCADa - GPT (13).md` — sucessora atualizada;
 - `Historico_Conversa_CoCADa - Claude (1).md` — histórico recebido;
 - `Historico_Conversa_CoCADa - GPT (2).md` — histórico atualizado.
 
@@ -494,7 +494,7 @@ Comportamento esperado da IA: (1) ler o documento por inteiro; (2) resumir breve
 
 ## 13. Resumo executivo
 
-**Estado operacional em GPT (12):** M0 e M1 concluídos; M2 é o próximo marco. A divisão de implementação está aprovada e o plano de commits do portfólio está na seção 10.8.
+**Estado operacional em GPT (13):** M0 e M1 concluídos; M2 é o próximo marco. A divisão de implementação está aprovada e o plano de commits do portfólio está na seção 10.8.
 
 Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade; em geral, com direções de soma `s < N`, o núcleo tem dimensão `(N−s)²` (observado). Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).
 
@@ -513,8 +513,32 @@ Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simpl
 
 - **Recebido do estudante:** aprovação da divisão de implementação proposta (GPT desenvolve/explica/revisa; estudante acompanha/executa/verifica e mantém Git/GitHub) e solicitação de orientação explícita sobre a construção do portfólio, incluindo arquivos e mensagens por commit.
 - **Decisão registrada:** seção 10.3 deixa de ser pendência; a divisão foi aprovada.
-- **Implementação realizada em GPT (12):** `src/tomo/rays.py`, `tests/test_e5.py` e `experiments/exp1_e5.py` para M1, acompanhados de estrutura inicial do projeto. O teste de referência passou (`1 passed`) e o script imprimiu a matriz e `b=(5,7,4,8)` esperados.
+- **Implementação realizada em GPT (13):** `src/tomo/rays.py`, `tests/test_e5.py` e `experiments/exp1_e5.py` para M1, acompanhados de estrutura inicial do projeto. O teste de referência passou (`1 passed`) e o script imprimiu a matriz e `b=(5,7,4,8)` esperados.
 - **Verificação matemática no M1:** `A` tem posto 3; `(1,-1,-1,1)` pertence ao núcleo; `x_min=(1.5,3.5,2.5,4.5)` satisfaz `Ax=b` e é ortogonal ao gerador do núcleo, caracterizando a solução de norma mínima para este exemplo. A implementação do solucionador QR próprio continua em M4.
 - **Portfólio:** adicionada a seção 10.8 e o arquivo `docs/portfolio_commits.md`, com etapas de commits, arquivos e mensagens. A sequência deve corresponder ao trabalho real e não deve usar datas retroativas.
 - **Próximo passo:** M2 — implementar o phantom 5×5 e suas projeções conforme os parâmetros já aprovados.
 - **Contadores para a próxima atualização:** contexto `GPT (13)` e histórico `GPT (3)`.
+
+
+---
+
+## Registro de atualização — GPT (13)
+
+### Suporte ao ambiente virtual no Windows PowerShell
+
+O estudante relatou que executou `.venv\Scripts\Activate.ps1` e recebeu erro de carregamento de módulo (`CouldNotAutoLoadModule`). A orientação correta é usar o prefixo de caminho relativo explícito do PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Antes disso, confirmar que o terminal está na raiz do projeto e que `.venv` existe. Verificação:
+
+```powershell
+Get-Location
+Test-Path .\.venv\Scripts\Activate.ps1
+```
+
+Se o ambiente ainda não existir, criá-lo com `py -m venv .venv` (ou `python -m venv .venv`). Se a política de execução bloquear o script, usar apenas para a sessão atual `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` e então ativar novamente. Alternativa sem alterar política: executar diretamente ` .\.venv\Scripts\python.exe -m pip install -e ".[dev]" ` e ` .\.venv\Scripts\python.exe -m pytest `.
+
+A ativação não é obrigatória; chamar o executável do ambiente diretamente garante que pip e pytest sejam executados no ambiente correto.
