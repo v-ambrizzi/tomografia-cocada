@@ -1,604 +1,339 @@
-# Documento de contexto — Trabalho final de Computação Científica e Análise de Dados
+# Documento de contexto — Trabalho final de CoCADa
+## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Tema em desenvolvimento:** identificação e separação de componentes sinusoidais em sinais de áudio por meio de modelagem matricial e mínimos quadrados  
-**Instituição:** Universidade Federal do Rio de Janeiro (UFRJ)  
-**Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 na página consultada do SIGA)  
-**Formato de entrega acadêmica:** vídeo de 15 a 20 minutos, incluindo referências ao final  
-**Estado do projeto:** tema escolhido; ainda não foram definidas arquitetura de software, linguagem, bibliotecas, interface, dataset definitivo ou plano de implementação.
-
----
-
-## 1. Instrução para uma IA que receber este documento
-
-Este documento deve ser tratado como o contexto de referência de uma nova conversa sobre o trabalho final de CoCADa. Leia-o integralmente antes de propor soluções.
-
-O estudante já escolheu trabalhar com **identificação e separação de frequências em sinais de áudio**, utilizando a ideia de representar um sinal observado como combinação linear de funções sinusoidais e estimar os coeficientes dessa combinação por meio de sistemas lineares e, em situações realistas, mínimos quadrados.
-
-O objetivo imediato é continuar o **alinhamento conceitual do tema**: esclarecer o problema, delimitar o que será demonstrado, identificar as perguntas matemáticas centrais, escolher um escopo acadêmico defensável e distinguir o conteúdo efetivamente apresentado na disciplina de eventuais extensões. **Não avance diretamente para arquitetura de implementação, estrutura de diretórios, código, escolha de framework ou interface**, a menos que o estudante peça explicitamente essa etapa em uma conversa posterior.
-
-O trabalho precisa atender simultaneamente a dois objetivos:
-
-1. Ser academicamente forte, com explicações matemáticas detalhadas, compreensíveis para outro aluno que tenha cursado CoCADa.
-2. Resultar em um artefato que possa ser desenvolvido, documentado, mantido e apresentado posteriormente como parte de um portfólio profissional.
-
-Não trate o tema como uma aplicação genérica de inteligência artificial. O núcleo do projeto é a **modelagem matemática do sinal como combinação linear de componentes conhecidas ou previamente selecionadas**, a construção da matriz de amostragem e a estimação dos coeficientes. Bibliotecas de processamento de áudio podem eventualmente ser utilizadas, mas não devem ocultar a matemática central.
-
-Ao propor aprofundamentos, identifique claramente quais elementos vêm dos materiais da disciplina e quais constituem extensões que exigem estudo adicional. Evite prometer separação perfeita de instrumentos ou fontes sonoras em situações nas quais o modelo matemático não permite essa conclusão.
+**Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
+**Entregável acadêmico:** vídeo de 15 a 20 minutos, referências incluídas
+**Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
+**Estado do projeto (dez. 2026):** tema, modelo, escopo, linguagem (Python) e arquitetura geral decididos (seção 10). Pendências na seção 10.3.
 
 ---
 
-## 2. Contexto acadêmico e restrições do trabalho
+## 0. Instruções para a IA que receber este documento
 
-O trabalho final da disciplina permite desenvolver uma aplicação, apresentação ou vídeo que demonstre uma aplicação possível de algum assunto estudado durante o semestre. A intenção pedagógica é promover troca entre os alunos: quem assiste deve conseguir reconhecer como o projeto emprega ideias estudadas em CoCADa para resolver um problema.
-
-O estudante produzirá um **vídeo de 15 a 20 minutos**, com referências ao final. A avaliação deve valorizar o aprofundamento matemático e a relação explícita entre o artefato e os conteúdos da disciplina. Portanto, não basta demonstrar uma interface funcionando ou apresentar resultados sem derivar e explicar o método.
-
-A disciplina foi organizada, no contexto informado pelo estudante, em três grandes partes:
-
-- **Parte 1:** mínimos quadrados, regressão e ajuste de curvas.
-- **Parte 2:** análise de componentes principais, clusterização e K-means.
-- **Parte 3:** sistemas dinâmicos, equações diferenciais ordinárias, gradiente descendente e back-propagation.
-
-O estudante deseja evitar a Parte 2, pois muitos trabalhos da turma já se concentraram nesses conteúdos. O tema escolhido se enquadra principalmente na **Parte 1**, especialmente sistemas lineares, combinação linear, interpolação senoidal e mínimos quadrados. Ele pode envolver conceitos auxiliares de sinais e amostragem, desde que o centro da explicação continue sendo a formulação matemática ensinada na disciplina.
-
-### 2.1. Ementa oficial consultada
-
-A página do SIGA fornecida pelo estudante identifica a disciplina como **ICP248 — Computação Científica e Análise de Dados**. O texto consultado inclui, entre outros tópicos:
-
-- modelagem de sistemas lineares;
-- métodos diretos, incluindo fatorações LU e QR;
-- métodos iterativos, incluindo Gauss-Jacobi e Gauss-Seidel;
-- ajuste de curvas, modelagem e método dos mínimos quadrados;
-- curvas spline;
-- SVD e autovalores;
-- modelagem de sistemas lineares dinâmicos;
-- método da potência e algoritmo QR;
-- sistemas não lineares e método do gradiente descendente.
-
-A ligação mais direta do tema escolhido com a ementa é **modelagem de sistemas lineares + ajuste de curvas + mínimos quadrados + fatoração QR**. O fato de o sinal ser sonoro não muda a natureza matemática do problema: as amostras são organizadas em vetores, as funções sinusoidais escolhidas formam as colunas de uma matriz e os coeficientes são estimados por um problema linear.
-
-Fonte oficial consultada: [SIGA/UFRJ — ICP248, Computação Científica e Análise de Dados](https://www.siga.ufrj.br/sira/repositorio-curriculo/disciplinas/EB969EC3-0A2A-0890-4824-AA596BC30556.html). Consulta em 15 de dezembro de 2026.
+1. Leia o documento inteiro antes de responder. Ele é a especificação atual do tema.
+2. **Tema, modelo, escopo, linguagem e arquitetura geral estão decididos (seção 10).** Respeite-os. Resolva as pendências da seção 10.3 propondo e justificando, sem gerar código final nem tratar como aprovado o que o estudante ainda não confirmou.
+3. O estudante quer **profundidade matemática** e clareza da ligação com o conteúdo de CoCADa. O núcleo é a modelagem `Ax = b`, o espaço nulo, a solução de norma mínima (via QR), mínimos quadrados e os métodos iterativos/gradiente descendente com análise de convergência por autovalores.
+4. Distinga sempre três categorias: **(a)** o que está explicitamente nos materiais da disciplina, **(b)** extensões que exigem estudo adicional e **(c)** fatos que ainda precisam ser verificados. A seção 3 traz a proveniência; as seções 4 e 8 marcam as extensões com **[EXTERNO]**.
+5. **Não afirme** que o método "recupera a imagem verdadeira". Com poucos raios o sistema tem infinitas soluções, e a solução de norma mínima é uma escolha (um critério), não uma recuperação. Veja a seção 7.
+6. O estudante **não quer centrar o trabalho na Parte 2** (PCA, clusterização, K-means). SVD/pseudoinversa podem aparecer, no máximo, como observação.
+7. Mantenha a intenção de portfólio: tudo deve poder ser verificado, reproduzido e documentado.
 
 ---
 
-## 3. Definição do tema escolhido
+## 1. Contexto acadêmico e restrições
 
-### 3.1. Título provisório
+### 1.1. O trabalho
+O trabalho final consiste em desenvolver uma aplicação, apresentação ou vídeo que demonstre uma aplicação possível de qualquer assunto da disciplina. A intenção é promover troca entre alunos: um colega, **apenas com o que foi visto em CoCADa**, deve reconhecer como o projeto articula algum conteúdo da matéria para atingir seu objetivo. O vídeo será avaliado, e deve conter detalhes aprofundados da carga matemática e da relação do artefato com o conteúdo da disciplina.
 
-**Identificação e separação de componentes sinusoidais em sinais de áudio por mínimos quadrados**
+### 1.2. Partes da disciplina (segundo o estudante)
+- **Parte 1:** mínimos quadrados e regressão/ajuste de curvas.
+- **Parte 2:** análise de componentes principais, clusterização e k-means (**o estudante quer evitar**, pois a maioria dos trabalhos da turma já foi nessa linha).
+- **Parte 3:** sistemas dinâmicos, EDOs, gradiente descendente e back-propagation.
 
-O título é provisório. Ele descreve melhor o núcleo matemático do trabalho do que expressões muito amplas como “separação de áudio” ou “separação de instrumentos”.
-
-### 3.2. Ideia central em uma frase
-
-Investigar como um sinal de áudio observado pode ser aproximado por uma combinação linear de ondas sinusoidais e como os coeficientes dessa combinação podem ser recuperados a partir de amostras, usando sistemas lineares e mínimos quadrados, para reconstruir ou isolar componentes selecionadas do sinal.
-
-### 3.3. Motivação narrativa
-
-O material teórico da disciplina apresenta uma situação de estúdio musical: durante a gravação de instrumentos, uma placa de áudio captou uma interferência/chiado associada à microfonia de um microfone mal posicionado. Quando o problema foi percebido, os músicos já haviam deixado o estúdio, de modo que não seria possível simplesmente regravar as faixas. A proposta ilustrativa é tentar remover a interferência diretamente da gravação por meio de uma técnica de separação de ondas.
-
-A hipótese de modelagem é que a gravação observada pode ser representada como a soma de ondas emitidas por diferentes componentes. Se as formas de onda de referência forem conhecidas, a tarefa passa a ser estimar quanto de cada uma participa do sinal observado.
-
-Essa narrativa deve ser apresentada como **um cenário didático de modelagem**, não como uma afirmação de que mínimos quadrados, por si só, resolvem de maneira geral a separação de fontes musicais reais. O método proposto é adequado quando as componentes relevantes podem ser descritas pelas funções de referência adotadas e são identificáveis nas amostras disponíveis.
+### 1.3. Ementa oficial (SIGA/UFRJ, consultada em 15 dez. 2026)
+Sistemas lineares: modelagem, métodos diretos (fatoração LU e QR), métodos iterativos (Gauss-Jacobi, Gauss-Seidel). Ajuste de curvas: modelagem, mínimos quadrados, splines. SVD e autovalores: sistemas lineares dinâmicos, método da potência, algoritmo QR, aplicações (redução de dimensão, **pseudoinversa**). Sistemas não lineares: modelagem, método de Newton, gradiente descendente.
+Fonte: https://www.siga.ufrj.br/sira/repositorio-curriculo/disciplinas/EB969EC3-0A2A-0890-4824-AA596BC30556.html
+Bibliografia básica da ementa: Burden & Faires; Holmes; Chapra; Trefethen & Bau; Solomon (*Numerical Algorithms*); Boyd & Vandenberghe (*Introduction to Applied Linear Algebra*); Coutinho (notas de Cálculo Numérico).
 
 ---
 
-## 4. Modelo matemático fundamental
+## 2. Decisão de tema
 
-### 4.1. Sinal como combinação linear de componentes
+### 2.1. Por que tomografia
+Foram discutidas seis candidatas (tomografia; equação do calor/placa de temperaturas; ranking do Brasileirão por mínimos quadrados; micrograd com análise de convergência; dinâmica populacional por faixas etárias; ajuste de curvas com splines). O estudante escolheu **tomografia**: aparece de forma explícita no livro da disciplina (seção 1.1.5 e exercício E5), no caderno de aula (problema da tomografia e norma mínima), e na lista de sugestões do professor ("corpo fantasma na tomografia (núcleo)"). Cobre as **Partes 1 e 3** em um único artefato, com narrativa visual forte.
 
-Considere um sinal observado que seja formado pela soma de `p` componentes sinusoidais. No modelo mais simples:
+### 2.2. A tese em uma frase
+> Reconstruir uma imagem a partir de somas ao longo de raios é resolver um sistema linear `Ax = b` com **mais incógnitas que equações**; o sistema tem infinitas soluções (o espaço nulo são os "corpos fantasmas"); escolhemos a de **norma mínima**, que calculamos por **QR** (Parte 1) ou por **métodos iterativos/gradiente descendente** (Parte 3), cuja convergência é governada pelos **autovalores** da matriz de iteração.
 
-\[
-w(t)=c_1 n_1(t)+c_2 n_2(t)+\cdots+c_p n_p(t),
-\]
-
-em que:
-
-- `w(t)` é o sinal observado;
-- `n_j(t)` é a forma de onda de referência da componente `j`;
-- `c_j` é o coeficiente que indica a contribuição/amplitude dessa componente no modelo;
-- `p` é o número de componentes consideradas.
-
-A ideia não é estimar necessariamente todas as frequências presentes em qualquer áudio. Na formulação inicial, as funções de referência são conhecidas ou escolhidas previamente, e o problema é descobrir seus coeficientes.
-
-Se as funções são conhecidas em instantes `t_1, ..., t_m`, podemos avaliar cada função nesses instantes e montar um sistema linear.
-
-### 4.2. Amostragem e representação matricial
-
-Defina o vetor de observações:
-
-\[
-\mathbf{w}=
-\begin{bmatrix}
-w(t_1)\\
-w(t_2)\\
-\vdots\\
-w(t_m)
-\end{bmatrix}
-\]
-
-Defina o vetor dos coeficientes desconhecidos:
-
-\[
-\mathbf{c}=
-\begin{bmatrix}
-c_1\\c_2\\\vdots\\c_p
-\end{bmatrix}
-\]
-
-E construa a matriz de amostragem — também chamada aqui de matriz do modelo — cujas colunas são as funções de referência avaliadas nos instantes de amostragem:
-
-\[
-A=
-\begin{bmatrix}
-n_1(t_1)&n_2(t_1)&\cdots&n_p(t_1)\\
-n_1(t_2)&n_2(t_2)&\cdots&n_p(t_2)\\
-\vdots&\vdots&\ddots&\vdots\\
-n_1(t_m)&n_2(t_m)&\cdots&n_p(t_m)
-\end{bmatrix}.
-\]
-
-A relação entre o sinal e as suas componentes passa a ser:
-
-\[
-\boxed{A\mathbf{c}=\mathbf{w}.}
-\]
-
-Cada coluna de `A` representa uma forma de onda de referência amostrada. O vetor `c` informa o peso de cada coluna na combinação que representa o vetor de observações `w`.
-
-Essa interpretação é o vínculo mais importante com a disciplina: resolver o sistema significa descobrir a combinação linear das colunas de `A` que reproduz as observações.
-
-### 4.3. Caso exatamente determinado
-
-Se `m = p`, temos tantas equações quanto coeficientes desconhecidos. Caso `A` seja quadrada e inversível, a solução é única:
-
-\[
-\mathbf{c}=A^{-1}\mathbf{w}.
-\]
-
-Equivalentemente, podemos resolver o sistema por um método direto apropriado, sem necessariamente calcular a inversa explicitamente.
-
-Entretanto, a igualdade entre o número de amostras e o número de componentes não garante, por si só, que os coeficientes possam ser recuperados. A matriz precisa ter posto completo. Se as colunas forem linearmente dependentes, diferentes combinações de coeficientes podem produzir as mesmas observações.
-
-### 4.4. Caso sobredeterminado e mínimos quadrados
-
-Em uma aplicação com ruído, imperfeições de medição ou mais amostras que componentes, é comum que não exista um vetor `c` que satisfaça todas as equações exatamente. Nesse caso, usamos:
-
-\[
-A\mathbf{c}\approx\mathbf{w}.
-\]
-
-Uma escolha natural é encontrar os coeficientes que minimizam a soma dos quadrados dos resíduos:
-
-\[
-\boxed{
-\widehat{\mathbf{c}}
-=\underset{\mathbf{c}}{\operatorname{argmin}}
-\;\|A\mathbf{c}-\mathbf{w}\|_2^2.
-}
-\]
-
-O vetor de resíduos é:
-
-\[
-\mathbf{r}=\mathbf{w}-A\widehat{\mathbf{c}}.
-\]
-
-A função objetivo pode ser escrita como:
-
-\[
-E(\mathbf{c})=\|A\mathbf{c}-\mathbf{w}\|_2^2.
-\]
-
-O significado geométrico é que `A c` pertence ao espaço gerado pelas colunas de `A`, e a solução de mínimos quadrados escolhe, nesse espaço, a aproximação de menor distância euclidiana ao vetor observado `w`. O resíduo da solução ótima é ortogonal ao espaço das colunas de `A`, quando a solução satisfaz as condições usuais do problema.
-
-Se as colunas de `A` forem linearmente independentes, o minimizador é único e satisfaz as equações normais:
-
-\[
-\boxed{A^T A\widehat{\mathbf{c}}=A^T\mathbf{w}.}
-\]
-
-O método também pode ser resolvido por fatoração QR. Se `A = QR`, com `Q` de colunas ortonormais e `R` triangular superior, então o problema se reduz a resolver:
-
-\[
-R\widehat{\mathbf{c}}=Q^T\mathbf{w}.
-\]
-
-A fatoração QR é especialmente pertinente porque aparece no caderno de aula e no material teórico da disciplina como ferramenta para resolver mínimos quadrados.
-
-**Atenção conceitual:** as equações normais são importantes para a derivação matemática, mas a implementação não precisa necessariamente resolvê-las literalmente. Em computação numérica, QR costuma ser preferível por razões de estabilidade numérica. Essa decisão pertence a uma etapa posterior de desenvolvimento.
+### 2.3. Pergunta central possível
+**"Quando as medições de raios não bastam para determinar a imagem, o que a matemática de CoCADa nos permite afirmar sobre a imagem reconstruída, como calculá-la com eficiência e quais são os limites dessa reconstrução?"**
 
 ---
 
-## 5. Como representar as componentes sinusoidais
+## 3. Onde o tema aparece nos materiais da disciplina (proveniência)
 
-### 5.1. Frequências e funções de referência
+> Observação: o caderno é manuscrito (escaneado). As citações ao caderno e a página do E5 foram **conferidas pelo estudante**. As referências externas (11.2) serão conferidas ao final. A equivalência Gauss-Seidel ≡ Kaczmarz será **derivada** no trabalho (acordado).
 
-Uma onda sinusoidal de frequência `f` pode ser escrita, no caso de fase conhecida, como:
-
-\[
-n(t)=\sin(2\pi f t+\varphi),
-\]
-
-em que:
-
-- `f` é a frequência, medida em hertz (Hz);
-- `t` é o tempo, em segundos;
-- `\varphi` é a fase inicial, em radianos.
-
-Para o modelo linear em coeficientes, as funções de referência `n_j(t)` devem ser especificadas antes da estimação. Com frequências e fases fixadas, os coeficientes desconhecidos multiplicam funções conhecidas, preservando a linearidade em `c_j`.
-
-Uma forma introdutória ainda mais simples é considerar funções seno com fases fixadas, por exemplo:
-
-\[
-n_1(t)=\sin(2\pi f_1t),\qquad
-n_2(t)=\sin(2\pi f_2t).
-\]
-
-Nesse caso:
-
-\[
-w(t)=c_1\sin(2\pi f_1t)+c_2\sin(2\pi f_2t).
-\]
-
-A matriz `A` é construída avaliando cada seno em cada instante de amostragem.
-
-### 5.2. Fase desconhecida: extensão matemática possível
-
-Em sinais reais, a fase de uma componente pode não ser conhecida. Uma extensão natural consiste em representar cada frequência por duas funções-base:
-
-\[
-\sin(2\pi f t+\varphi)
-=\sin(2\pi f t)\cos\varphi
-+\cos(2\pi f t)\sin\varphi.
-\]
-
-Assim, em vez de estimar diretamente uma amplitude e uma fase — o que introduziria uma parametrização não linear — podemos estimar coeficientes lineares `a` e `b` em:
-
-\[
-x_f(t)=a\sin(2\pi f t)+b\cos(2\pi f t).
-\]
-
-Depois, amplitude e fase podem ser recuperadas por:
-
-\[
-R=\sqrt{a^2+b^2},
-\qquad
-\varphi=\operatorname{atan2}(b,a),
-\]
-
-com a convenção de sinal coerente com a identidade trigonométrica adotada.
-
-Essa representação mantém o problema linear nos coeficientes. É uma **possível extensão**, não algo que deve ser presumido como conteúdo explicitamente desenvolvido na seção de separação de ondas do livro. Deve ser adotada somente se contribuir para o escopo e se houver tempo para explicá-la adequadamente.
+| Fonte | Onde | O que contém |
+|---|---|---|
+| Livro *Computação Científica e Análise de Dados* (Pereira & Paixão, 14 out. 2026) | Seção **1.1.5 Tomografia** (p. impressa 11–12) e Figura F7 | Modelo 2D simplificado: corpo como grade 2×2, feixes horizontais e verticais, cada equação é combinação linear das densidades `xᵢ` com coeficientes 0 ou 1; sistema `Ax = b` com `A` de zeros e uns. |
+| Mesmo livro | **Exercício E5** (p. impressa 78, conferida pelo estudante) | Grade 2×2, matriz `A ∈ R^{4×4}` (ordem `h₁,h₂,v₁,v₂`), determinante, falha da LU sem pivoteamento para `b = (5,7,4,8)`, dependência linear das linhas pela relação "massa total horizontal = massa total vertical", `rank(A)`, e como um feixe diagonal (`x₁+x₄`) restabelece a unicidade. |
+| Caderno CoCADa (Juliana) | **p. 18** | "Problema da tomografia": boneco em grade 5×5, imagem binária, raios horizontais/verticais/diagonais; muitas variáveis, poucas equações, infinitas soluções; busca da "melhor solução" = a de `‖x‖` mínimo (exemplo de duas soluções com a mesma soma por linha, uma delas com valores como −300 e 302). |
+| Caderno | **p. 19–20** | Dedução da solução de norma mínima: `Aᵀ = QR` (aqui chamada `M = RᵀQᵀ`), `argmin ‖x‖²` s.t. `Mx = b`, resultado `x = Q(Rᵀ)⁻¹b`; "solução de norma mínima" vs "solução de mínimos quadrados". |
+| Caderno | **p. 20–21** | Exemplo `M = [[1,1,0],[0,0,1]]`, `b = (2,1)`: solução de norma mínima `(1,1,1)`; atalho `x = Mᵀb` só vale com linhas ortonormais (aqui daria `(2,2,1)`, que **não** é mínima). Também a dedução de que `P = QQᵀ` projeta. |
+| Caderno | **p. 5–8, 11–13** | Equação normal `AᵀAx̃ = Aᵀb`, projeção ortogonal, Gram-Schmidt, `A = QR`, `Rx = Qᵀb`, unicidade (R inversível se colunas LI), complexidade. |
+| Caderno | **p. 12** | Quebra do Gram-Schmidt quando os vetores de entrada **não** são LI (relevante: os raios de tomografia costumam ser linearmente dependentes). |
+| Caderno | **p. 37–43, 50** | Métodos iterativos: ponto fixo `x^{k+1} = Mx^k + C`, erro `e^k = M^k e^0`, condição `|autovalores de M| < 1`, Gauss-Jacobi, Gauss-Seidel, matrizes esparsas. |
+| Caderno | **p. 45–48** | Gradiente descendente `x^{k+1} = x^k − α∇f(x^k)`, caso quadrático `∇f(u) = Hu + g`, matriz de iteração `M = I − αH`, autovalores `1 − αλᵢ`, regra de convergência, e o **caso `|μᵢ| = 1`** (se `μ = 1`: converge se existe ponto crítico). |
+| Apostila (Marcello, abr. 2026) | **Cap. 4** (4.1 convergência, 4.2–4.3 Jacobi/Seidel, 4.4 matriz definida positiva) | Reforço teórico dos métodos iterativos. (A apostila foi lida só no nível de índice e abertura; conferir o conteúdo antes de citar resultados.) |
+| *Sugestões de Temas* (professor) | Itens 5(b), 7(f), 85 | "Corpo fantasma na tomografia (núcleo)", "Tomografia" em sistemas lineares, "Reconstituição de imagens (tomografia)". |
 
 ---
 
-## 6. O exemplo específico dos materiais da disciplina
-
-O livro *Computação Científica e Análise de Dados* apresenta, na seção **1.1.7 — Separação de Ondas (Interpolação Senoidal)**, a história do produtor musical que deseja remover uma interferência de uma gravação. A exposição considera o sinal observado como combinação linear de ondas de referência e interpreta a recuperação das intensidades como a determinação dos coeficientes da combinação linear.
-
-O texto usa uma combinação de duas notas, com coeficientes exemplificativos `1,2` e `0,4`, para ilustrar a soma de ondas. A ideia apresentada é que, se cada coluna da matriz representar uma frequência de onda seno, a separação se reduz a encontrar os coeficientes que reproduzem o sinal observado.
-
-Essa seção estabelece uma conexão direta e explícita entre o projeto e o material didático da disciplina. O trabalho proposto deve partir dessa modelagem, aprofundá-la matematicamente e explorar suas condições de sucesso e suas limitações.
-
-### 6.1. O exercício sobre aliasing
-
-O mesmo livro apresenta o exercício **E7**, associado à seção 1.1.7. Ele considera duas ondas:
-
-\[
-f_1(t)=\sin(2\pi t),
-\qquad
-f_2(t)=\sin(10\pi t),
-\]
-
-correspondentes a frequências de 1 Hz e 5 Hz, respectivamente. O sinal é modelado por:
-
-\[
-w(t)=x_1f_1(t)+x_2f_2(t).
-\]
-
-O exercício propõe medições nos instantes:
-
-\[
-t_1=\frac14\;s,
-\qquad
- t_2=\frac34\;s.
-\]
-
-Calculando as funções nesses instantes:
-
-\[
-\begin{aligned}
-f_1(1/4)&=\sin(\pi/2)=1,\\
-f_1(3/4)&=\sin(3\pi/2)=-1,\\
-f_2(1/4)&=\sin(5\pi/2)=1,\\
-f_2(3/4)&=\sin(15\pi/2)=-1.
-\end{aligned}
-\]
-
-Portanto, a matriz do sistema é:
-
-\[
-A=
-\begin{bmatrix}
-1&1\\
--1&-1
-\end{bmatrix}.
-\]
-
-Seu determinante é zero:
-
-\[
-\det(A)=1(-1)-1(-1)=0.
-\]
-
-As duas colunas são iguais, logo são linearmente dependentes. O sistema não permite identificar separadamente `x_1` e `x_2`: as observações revelam somente a combinação `x_1+x_2`.
-
-A razão é que, para instantes `t_k=k/4`, com `k` inteiro:
-
-\[
-\begin{aligned}
-f_2(t_k)
-&=\sin\left(10\pi\frac{k}{4}\right)\\
-&=\sin\left(\frac{5\pi k}{2}\right)\\
-&=\sin\left(\frac{\pi k}{2}+2\pi k\right)\\
-&=\sin\left(\frac{\pi k}{2}\right)\\
-&=f_1(t_k).
-\end{aligned}
-\]
-
-Assim, embora as ondas tenham frequências distintas no tempo contínuo, elas produzem exatamente os mesmos valores nos instantes de amostragem escolhidos. Esse é o fenômeno de **aliasing** ilustrado pelo exercício.
-
-Esse exemplo é valioso para o trabalho porque mostra que a recuperação dos coeficientes depende não apenas do algoritmo de resolução, mas também da escolha das funções de referência e dos instantes de amostragem. Um sistema pode ser impossível de identificar de maneira única mesmo que o modelo conceitual esteja correto.
-
-**Ponto didático central:** não basta ter uma matriz e aplicar um método de solução. É necessário verificar se os dados amostrados contêm informação suficiente para distinguir as componentes.
-
----
-
-## 7. O que exatamente significa “separar” o áudio
-
-É importante definir cuidadosamente a palavra “separação”. Neste projeto, ela deve significar a separação **dentro do modelo matemático escolhido**.
-
-Uma vez estimados os coeficientes, podemos reconstruir a contribuição de cada componente:
-
-\[
-\widehat{w}_j(t)=\widehat{c}_j n_j(t).
-\]
-
-A reconstrução conjunta é:
-
-\[
-\widehat{w}(t)=\sum_{j=1}^{p}\widehat{c}_j n_j(t).
-\]
-
-Se uma das componentes tiver sido identificada como interferência, podemos formar uma estimativa do sinal sem essa componente subtraindo sua contribuição estimada da reconstrução total, ou somando apenas as componentes que desejamos preservar.
-
-Para amostras discretas, a mesma operação é feita nos instantes `t_i`.
-
-Entretanto, isso **não equivale a resolver genericamente o problema de separar instrumentos musicais completos**. Dois instrumentos diferentes podem emitir frequências sobrepostas, ter harmônicos, variar de frequência e apresentar características temporais que não são representadas por um conjunto pequeno de senos fixos. Uma componente musical real também não é necessariamente uma única senoide pura.
-
-O projeto deve, portanto, ser descrito como uma demonstração de **decomposição/identificação de componentes sinusoidais conhecidas ou selecionadas**, e não como um separador universal de fontes musicais.
-
----
-
-## 8. Hipóteses, limitações e condições de sucesso
-
-O projeto deve explicitar as hipóteses necessárias para que a interpretação dos coeficientes seja válida.
-
-### 8.1. Hipóteses básicas
-
-1. O sinal observado pode ser aproximado pela soma das componentes de referência selecionadas.
-2. As funções de referência são conhecidas ou foram previamente especificadas.
-3. As amostras são obtidas em instantes conhecidos.
-4. As componentes são suficientemente distinguíveis nos instantes amostrados, isto é, a matriz do modelo tem posto adequado.
-5. Eventuais diferenças entre o sinal observado e a combinação modelada são representadas pelos resíduos.
-
-### 8.2. Limitações matemáticas
-
-- **Dependência linear:** se duas colunas da matriz forem iguais ou linearmente dependentes, os coeficientes não poderão ser identificados de forma única.
-- **Aliasing:** a amostragem inadequada pode fazer frequências diferentes parecerem iguais nas amostras. O exercício E7 demonstra um caso específico.
-- **Número de amostras:** amostras insuficientes podem deixar o sistema subdeterminado. Mais amostras ajudam somente se trouxerem informação independente; repetir observações equivalentes não resolve a falta de posto.
-- **Ruído:** o sinal medido pode conter ruído e componentes não incluídas no modelo. Mínimos quadrados fornece uma aproximação, mas não garante recuperação perfeita.
-- **Modelo incompleto:** se as funções escolhidas não representam adequadamente o sinal real, os coeficientes podem compensar incorretamente essa diferença.
-- **Frequências próximas:** funções muito semelhantes no intervalo e nos instantes observados podem gerar uma matriz mal condicionada, fazendo a estimativa ser sensível a pequenas perturbações.
-- **Variação temporal:** se a frequência, amplitude ou fase de uma componente variar durante a janela analisada, um modelo de parâmetros constantes pode não ser adequado para toda a gravação.
-
-### 8.3. Amostragem e Nyquist como possível aprofundamento
-
-A seção e o exercício do livro abordam aliasing em um exemplo específico. Como aprofundamento de processamento de sinais, pode-se explicar que, para um sinal limitado a frequências até `f_max`, a frequência de amostragem precisa ser superior a duas vezes `f_max` para evitar aliasing sob as hipóteses do teorema de Nyquist-Shannon e com filtragem adequada antes da amostragem.
-
-Esse princípio é conhecimento complementar de processamento de sinais. Não deve ser apresentado como se sua derivação completa estivesse necessariamente contida nas anotações da disciplina. A demonstração matricial do caso E7, por sua vez, está explicitamente no material teórico.
-
----
-
-## 9. Escopo conceitual recomendado
-
-Para manter o trabalho viável, matematicamente transparente e coerente com a disciplina, recomenda-se que o núcleo do projeto seja:
-
-1. Formular um sinal observado como combinação linear de algumas funções sinusoidais conhecidas.
-2. Amostrar as funções de referência e o sinal observado.
-3. Construir a matriz `A` e os vetores de coeficientes e observações.
-4. Explicar o caso de sistema linear exatamente determinado.
-5. Generalizar para mais amostras e/ou dados ruidosos por mínimos quadrados.
-6. Explicar a função de erro, o resíduo e a interpretação geométrica da solução.
-7. Apresentar as equações normais e a relação com a fatoração QR.
-8. Reconstruir o sinal e as contribuições individuais estimadas.
-9. Investigar como a escolha dos instantes de amostragem afeta a possibilidade de separar as componentes.
-10. Demonstrar o exemplo de aliasing do exercício E7 e explicar por que a solução única deixa de existir.
-
-Esse escopo já permite um trabalho completo. Não é necessário adicionar uma rede neural, PCA, K-means, aprendizado profundo ou um algoritmo sofisticado de processamento de áudio para que a aplicação tenha mérito acadêmico.
-
-### 9.1. Extensões possíveis, mas não obrigatórias
-
-As opções seguintes podem ser consideradas depois que o núcleo estiver bem definido:
-
-- incluir mais de duas componentes sinusoidais;
-- introduzir ruído controlado e comparar a estimação antes e depois do ruído;
-- comparar sistema quadrado e sistema sobredeterminado;
-- investigar diferentes conjuntos de instantes de amostragem;
-- comparar soluções obtidas por equações normais e por QR;
-- incluir fase desconhecida pela representação seno/cosseno;
-- estudar condicionamento da matriz quando duas frequências são próximas;
-- testar sinais com mais componentes do que as consideradas no modelo.
-
-A escolha de extensões deve ser criteriosa. É preferível aprofundar dois ou três experimentos com análise matemática cuidadosa a reunir muitos recursos superficialmente.
-
-### 9.2. O que não deve ser presumido neste momento
-
-Ainda não foram decididos:
-
-- se a entrada será um áudio real, um sinal sintético ou ambos;
-- se haverá carregamento de arquivos de áudio;
-- se o sinal será mono ou estéreo;
-- se as frequências serão informadas pelo usuário, predefinidas ou estimadas por outro método;
-- se as fases serão conhecidas;
-- qual método numérico será efetivamente usado na versão final;
-- qual linguagem, biblioteca, interface ou plataforma será escolhida;
-- se haverá uma aplicação interativa ou se a demonstração será inteiramente reproduzível por experimentos pré-definidos.
-
-Essas decisões pertencem à fase posterior de concepção e implementação. Não as transforme em requisitos já aprovados.
-
----
-
-## 10. Perguntas de pesquisa que podem orientar o projeto
-
-As perguntas abaixo ajudam a organizar o raciocínio e a transformar uma demonstração algorítmica em uma investigação aplicada.
-
-1. **Sob quais condições é possível recuperar os coeficientes de componentes sinusoidais a partir de amostras de um sinal composto?**
-2. **Como a quantidade e a localização dos instantes de amostragem influenciam a unicidade da solução?**
-3. **Como o ruído afeta os coeficientes estimados e o erro de reconstrução?**
-4. **Qual é a relação entre a independência linear das funções amostradas e a capacidade de separar as componentes?**
-5. **Por que mínimos quadrados é uma formulação adequada quando há mais observações do que componentes e o sistema não pode ser satisfeito exatamente?**
-6. **Como o caso de aliasing do exercício E7 demonstra uma impossibilidade de identificação, em vez de uma falha de um algoritmo específico?**
-
-Uma pergunta central possível é: **“Como a modelagem de um sinal de áudio como combinação linear de funções sinusoidais permite estimar suas componentes por mínimos quadrados, e quais condições de amostragem limitam essa identificação?”**
-
----
-
-## 11. Relação explícita com o conteúdo de CoCADa
-
-| Conteúdo da disciplina | Papel no tema |
+## 4. Modelo matemático
+
+### 4.1. Discretização e variáveis
+A imagem (corte do corpo) é uma grade `N × N` de pixels. Ordenando os pixels (por linhas, por exemplo), obtemos o vetor de incógnitas
+$$x \in \mathbb{R}^n,\quad n = N^2,$$
+em que `xⱼ` é a densidade do pixel `j`. As `m` medições formam o vetor `b ∈ R^m`.
+
+### 4.2. Matriz de medição
+Cada raio `i` produz uma medição que é uma soma ponderada das densidades dos pixels que ele atravessa:
+$$b_i = \sum_{j=1}^{n} A_{ij}\,x_j \quad\Longleftrightarrow\quad Ax = b,\qquad A \in \mathbb{R}^{m\times n}.$$
+
+- **Versão do livro (simplificada):** `Aᵢⱼ ∈ {0, 1}` (o pixel contribui ou não). É a versão que a disciplina usa.
+- **Versão geométrica (opcional):** `Aᵢⱼ` = comprimento da interseção do raio `i` com o pixel `j` (ou outra ponderação). **[EXTERNO]** É uma escolha de modelagem a justificar.
+- **[EXTERNO]** Física: em raios X reais, a medição é o logaritmo da atenuação da intensidade (lei de Beer-Lambert), que torna a medição uma integral de linha da densidade de atenuação. O livro simplifica para somas. O trabalho pode mencionar isso como contexto sem desenvolvê-lo.
+- Cada linha de `A` tem poucos elementos não nulos (cerca de `N` de `N²`): **`A` é esparsa**.
+
+### 4.3. Exemplo 2×2 do livro (exercício E5), com números verificados
+Pixels `x = (x₁,x₂,x₃,x₄)`, com `x₁,x₂` na linha superior. Raios: `h₁ = x₁+x₂`, `h₂ = x₃+x₄`, `v₁ = x₁+x₃`, `v₂ = x₂+x₄`.
+$$A=\begin{bmatrix}1&1&0&0\\0&0&1&1\\1&0&1&0\\0&1&0&1\end{bmatrix},\qquad b=\begin{bmatrix}5\\7\\4\\8\end{bmatrix}.$$
+
+Fatos (conferidos numericamente em uma checagem independente):
+- `det(A) = 0` e `rank(A) = 3`. As linhas satisfazem `h₁ + h₂ = v₁ + v₂` (massa total medida pelos dois conjuntos de feixes). É a dependência linear pedida no E5.
+- O núcleo `N(A)` tem dimensão 1 e é gerado por `n = (1, −1, −1, 1)`. É o **padrão "tabuleiro"**: uma alteração invisível a todos os raios.
+- Para este `b` o sistema é consistente (`5+7 = 4+8 = 12`) e as soluções são `x = (1.5, 3.5, 2.5, 4.5) + t·(1,−1,−1,1)`, com `t ∈ R`.
+- A solução de **norma mínima** é `t = 0`: `x_min = (1.5, 3.5, 2.5, 4.5)`.
+- Se a imagem verdadeira fosse `x_true = (2, 3, 2, 5)`, ela gera exatamente o mesmo `b` e vale `x_true = x_min + 0.5·n`. **Ou seja: a imagem verdadeira e a de norma mínima são indistinguíveis pelas medições, e a de norma mínima não é a verdadeira.** Esse é o ponto didático central.
+- Adicionando o raio diagonal `x₁ + x₄`, o posto passa a 4 (porque `n·(1,0,0,1) = 2 ≠ 0`) e a solução fica única. Nesse caso, com `b` consistente, o sistema sobredeterminado recupera `x_true`.
+
+### 4.4. Grade N×N apenas com raios horizontais e verticais
+Há `2N` raios. O posto é `2N − 1` (verificado numericamente para N = 3, 4, 5) e a dimensão do núcleo é `(N−1)²`. O núcleo é o conjunto das imagens com **todas as somas de linhas e de colunas nulas**; uma base natural é formada por padrões `+1 −1 / −1 +1` em blocos 2×2. Esboço da prova: as somas de linhas e colunas são `2N` funcionais lineares com uma única relação (a soma total comum), e o resto é independente.
+**Conclusão:** quanto maior a grade, mais fantasmas, em proporção `(N−1)²` de `N²`. Raios em outros ângulos reduzem o núcleo (a dimensão exata para cada conjunto de ângulos deve ser **calculada**, não presumida).
+
+**Direções adicionais (achados numéricos).** Considere quatro direções (horizontal, vertical e as duas diagonais), com raios como retas discretas. Posto observado: `N=2 → 4 (= n)`, `N=3 → 9 (= n)`, `N=5 → 21` (de 25), `N=8 → 39` (de 64), `N=16 → 87` (de 256). Para `N ≥ 3` o padrão observado é `rank = 6N − 9` (**conjectura a verificar e demonstrar**). Consequência: em `N = 64`, quatro direções dão posto ≈ 375 de 4096 incógnitas (núcleo de dimensão ≈ 3700), ou seja, a imagem seria quase inteiramente determinada pelo núcleo. Para reconstruir bem em `N = 64`, é preciso **muitas direções**. Com raios definidos pela regra `q·i − p·j = c` (direção `(p,q)`), observou-se posto completo em `N = 8` com direções de `|p|,q ≤ 2` e em `N = 16` com `|p|,q ≤ 3`; isso é compatível com o **critério de Katz** da transformada de Mojette **[EXTERNO, a verificar]**: unicidade se `Σ|pᵢ| ≥ N` ou `Σ qᵢ ≥ N`. Posto completo não implica bom condicionamento; isso deve ser medido.
+
+### 4.5. Existência e unicidade
+- `m < n` ou `rank(A) < n`: se consistente, **infinitas soluções** (`x_p + N(A)`).
+- `rank(A) = n`: a solução, se existe, é única.
+- `rank(A) < m` (raios redundantes, como no E5): o sistema só é consistente se `b` respeitar as relações entre as linhas. **Com ruído, isso quase nunca ocorre** (por exemplo, `h₁ + h₂ ≠ v₁ + v₂`). Daí a necessidade de mínimos quadrados (4.8).
+
+### 4.6. Critério de escolha: norma mínima
+Entre as infinitas soluções, escolhe-se
+$$\boxed{\;x_{\min} = \underset{x}{\operatorname{argmin}}\ \|x\|_2^2 \quad\text{s.a.}\quad Ax = b\;}$$
+(caderno, p. 18–20). **Esse critério é uma hipótese a priori** (prefere imagens de "pouca energia", sem valores extremos), não uma verdade sobre o objeto.
+
+### 4.7. Cálculo por QR (Parte 1)
+Suponha `A ∈ R^{m×n}` larga e com **linhas LI** (`rank(A) = m`). Fatore `Aᵀ = QR`, com `Q ∈ R^{n×m}` de colunas ortonormais e `R ∈ R^{m×m}` triangular superior e inversível. Então `A = RᵀQᵀ` e:
+1. `Ax = b ⟺ RᵀQᵀx = b ⟺ Qᵀx = (Rᵀ)⁻¹b =: v`, onde `v` é obtido resolvendo `Rᵀv = b` (substituição direta, sistema triangular inferior).
+2. Qualquer solução se decompõe como `x = Qv + z` com `z` ortogonal às colunas de `Q`. Pela ortonormalidade, `‖x‖² = ‖v‖² + ‖z‖²`, mínimo em `z = 0`.
+3. Logo
+$$\boxed{x_{\min} = Q\,(R^{T})^{-1}\,b = Qv,}$$
+que coincide com `x_min = Aᵀ(AAᵀ)⁻¹b`. O passo 2 (decomposição ortogonal) é o argumento geométrico: `x_min` é a única solução que pertence ao espaço gerado pelas linhas de `A` (espaço-linha), ortogonal ao núcleo. Essa formulação via espaço-linha/núcleo é **[EXTERNO/complementar]** em relação ao caderno, que faz a dedução pelo `argmin`.
+
+**Cuidado com a hipótese (ponto técnico importante):** em tomografia, as linhas de `A` costumam ser **linearmente dependentes** (como no E5). O Gram-Schmidt clássico da disciplina assume vetores LI (caderno p. 12). Opções conceituais: (i) remover raios redundantes, caso em que `x_min` é o mesmo, se o sistema for consistente; (ii) tratar a redundância explicitamente (QR com pivoteamento ou pseudoinversa, **[EXTERNO]**). A escolha entre elas é decisão em aberto.
+
+### 4.8. Dados com ruído: mínimos quadrados (Parte 1)
+Modelo realista: `b = Ax_true + ε`. Se `b` não está no espaço-coluna de `A`, não há solução exata. Minimiza-se
+$$E(x) = \|Ax - b\|_2^2 \quad\Rightarrow\quad A^TA\,x = A^Tb\ \ \text{(equação normal; caderno p. 5, 7)}.$$
+Como `A` tem núcleo, `AᵀA` é **singular** (tem autovalor 0) e a equação normal também tem infinitas soluções. Entre elas, escolhe-se a de norma mínima (a mesma `x_min` quando `b` é consistente). Essa combinação "mínimos quadrados + norma mínima" é a **pseudoinversa** `x = A⁺b` (tópico da ementa; sua construção via SVD é **[EXTERNO]** e entra no máximo como observação).
+**Alerta:** ajustar exatamente dados ruidosos (norma mínima com `b` inconsistente tornado consistente) pode amplificar o ruído. Veja 7 e 8.
+
+### 4.9. Métodos iterativos e gradiente descendente (Parte 3)
+Motivação: `A` é grande e **esparsa**. Fatorar (QR denso) custa memória e tempo; iterar com produtos matriz-vetor aproveita a esparsidade (compare com a motivação "código compacto que não usa muita memória", caderno p. 38). Os custos exatos são a **medir/derivar**, não a presumir.
+
+**(a) Gradiente descendente sobre `E(x)`.** Com `E(x) = ½‖Ax−b‖²`, temos `∇E(x) = Aᵀ(Ax − b) = Hx + g`, `H = AᵀA`, `g = −Aᵀb` (forma `∇f(u) = Hu + g` do caderno, p. 47). *Nota de convenção:* com `E = ‖Ax−b‖²` (sem o ½) aparece `H = 2AᵀA`; escolha uma convenção e mantenha-a.
+$$x^{k+1} = (I - \alpha H)\,x^k + \alpha A^Tb,\qquad M = I - \alpha H,\quad \mu_i = 1 - \alpha\lambda_i,$$
+com `λᵢ ≥ 0` os autovalores de `H` (simétrica semidefinida positiva).
+- **Convergência dos componentes não nulos:** `|1 − αλᵢ| < 1 ⟺ 0 < α < 2/λ_max` (caderno p. 48).
+- **Caso `|μ| = 1` do caderno:** os autovalores `λ = 0` (direções do núcleo) dão `μ = 1`. O caderno afirma que, nesse caso, a convergência depende de `g` e que há convergência se existe ponto crítico, o que aqui é verdade (a equação normal sempre tem solução).
+- **Resultado a demonstrar:** os componentes do erro na direção do núcleo **não mudam** a cada passo (multiplicados por 1). Portanto
+$$\lim_{k\to\infty} x^k = x_{\min} + P_{N(A)}\,x^0,$$
+onde `P_{N(A)}` é a projeção ortogonal no núcleo. **Começando em `x⁰ = 0`, o limite é exatamente a solução de norma mínima.** Isso liga a Parte 3 (gradiente descendente, autovalores de `M`) à Parte 1 (norma mínima). Confirmado numericamente no exemplo 2×2 do E5.
+- **Taxa:** governada por `max |1 − αλᵢ|` entre os `λᵢ > 0`; o pior caso é `λ_min⁺` (menor autovalor positivo). Quanto menor ele for em relação a `λ_max`, mais lenta a convergência (número de condição efetivo).
+- (No exemplo 2×2, os autovalores de `AAᵀ`, que coincidem com os positivos de `AᵀA`, são `0, 2, 2, 4`.)
+
+**(b) Gauss-Jacobi / Gauss-Seidel.** Esses métodos pedem sistema **quadrado** com diagonal não nula. Candidatos: `AAᵀ y = b` com `x = Aᵀy` (que fornece `x` na forma de espaço-linha, ou seja, de norma mínima), e as equações normais `AᵀAx = Aᵀb`. Pontos a estudar:
+- Gauss-Seidel aplicado a `AAᵀy = b` é **equivalente ao algoritmo de Kaczmarz / ART** (cada passo projeta `x` sobre o hiperplano de um raio). **[EXTERNO]** É resultado conhecido; deve ser **derivado ou verificado** no trabalho, não só citado. Em teste no exemplo 2×2 (mesmo com `AAᵀ` singular, `b` consistente), a iteração convergiu para `x_min`.
+- A convergência para matrizes definidas positivas é tema da apostila (cap. 4.4). Quando `AAᵀ` é só semidefinida (raios redundantes), a garantia usual não se aplica diretamente; a resposta correta é **questão em aberto** a investigar.
+- Jacobi: `(AᵀA)ᵢᵢ` é o número de raios que passam pelo pixel `i` (no modelo 0/1), logo é positivo; a convergência exige análise do raio espectral da matriz de iteração (`|autovalores de M| < 1`, caderno p. 38/42).
+
+**(c) Comparações conceituais (a medir):** método direto (QR) vs. Gauss-Seidel/Kaczmarz vs. gradiente descendente, em precisão, custo por iteração, número de iterações até uma tolerância, memória e sensibilidade ao ruído.
+
+### 4.10. Mapa conteúdo da disciplina → papel no tema
+
+| Conteúdo (parte) | Papel no tema |
 |---|---|
-| Vetores e matrizes | Representar observações, funções de referência e coeficientes. |
-| Combinação linear | Interpretar o sinal como soma ponderada de componentes sinusoidais. |
-| Sistemas lineares | Escrever `A c = w` e discutir existência e unicidade. |
-| Independência linear e posto | Determinar se as componentes podem ser distinguidas nas amostras. |
-| Determinante | Verificar singularidade no exemplo quadrado de duas componentes. |
-| Mínimos quadrados | Estimar coeficientes quando não há solução exata ou há mais amostras que incógnitas. |
-| Norma euclidiana | Interpretar o erro como distância entre o sinal observado e a reconstrução. |
-| Projeção ortogonal | Interpretar geometricamente a melhor aproximação no espaço das colunas de `A`. |
-| Equações normais | Derivar a condição de otimalidade para os coeficientes. |
-| Decomposição QR | Resolver mínimos quadrados usando colunas ortonormais e sistema triangular. |
-| Amostragem e aliasing | Mostrar que frequências distintas podem se tornar indistinguíveis nos instantes escolhidos. |
-
-A relação com mínimos quadrados, sistemas lineares e QR deve ser central na apresentação. A parte de processamento de sinais serve para contextualizar o problema e interpretar as funções de referência, não para deslocar o foco para um curso completo de acústica ou engenharia de áudio.
+| Sistemas lineares, combinação linear (P1) | Cada raio é uma equação; a medição é uma combinação linear das densidades. |
+| Posto, independência linear, determinante (P1) | `det(A) = 0`, `rank(A) = 2N−1`, raios redundantes, efeito do raio diagonal (E5). |
+| Existência/unicidade, infinitas soluções (P1) | Núcleo = fantasmas; `x_p + N(A)`. |
+| Norma e distância (P1) | Critério `‖x‖` mínimo; erro `‖Ax−b‖`. |
+| Mínimos quadrados, equação normal, projeção (P1) | Dados com ruído; geometria da melhor aproximação. |
+| Gram-Schmidt e QR (P1) | `Aᵀ = QR`, `x_min = Q(Rᵀ)⁻¹b`; limite quando as linhas não são LI. |
+| Métodos iterativos, ponto fixo, Jacobi/Seidel (P3) | Resolver o sistema esparso sem fatorar; `e^k = M^k e⁰`. |
+| Autovalores e convergência `|μ| < 1` (P3) | Condição de convergência e taxa. |
+| Gradiente descendente, `M = I − αH` (P3) | Reconstrução como minimização iterativa; o caso `μ = 1` e o limite em norma mínima. |
 
 ---
 
-## 12. O que tornaria o trabalho academicamente convincente
+## 5. Perguntas de pesquisa orientadoras
 
-Para atender à exigência de aprofundamento matemático, a apresentação final deve ser capaz de explicar, sem saltos importantes:
-
-- de onde vem o modelo de combinação linear;
-- como as funções de referência se transformam em colunas da matriz;
-- o que cada entrada da matriz representa;
-- por que o sistema pode ter solução única, múltiplas soluções ou nenhuma solução exata;
-- por que o caso sobredeterminado conduz à minimização do erro quadrático;
-- como as equações normais são obtidas;
-- qual é a interpretação geométrica da solução;
-- por que a dependência linear impossibilita recuperar os coeficientes separadamente;
-- como a escolha da amostragem pode provocar aliasing;
-- como avaliar se a reconstrução é satisfatória e quais limitações permanecem.
-
-A demonstração não deve se limitar a mostrar uma curva reconstruída. Deve mostrar como os valores numéricos decorrem do modelo e o que podemos — e não podemos — concluir a partir deles.
-
-Também é desejável separar claramente:
-
-- **resultado matemático:** o que o modelo e as condições de posto permitem afirmar;
-- **resultado experimental:** o que foi observado em uma simulação ou em um conjunto de amostras específico;
-- **interpretação:** o que isso significa para o cenário de áudio;
-- **limitação:** quais fenômenos reais não estão contemplados pelo modelo.
+1. Quando as medições determinam a imagem de forma única, e o que o posto e o núcleo de `A` dizem sobre isso?
+2. Quantos e quais raios (ângulos) são necessários para eliminar o núcleo, e como a dimensão do núcleo cai conforme adicionamos direções?
+3. Por que a solução de norma mínima é única e como ela se relaciona com o espaço-linha de `A`? Como obtê-la por QR?
+4. O que o ruído faz com a reconstrução, e por que ajustar exatamente os dados pode ser prejudicial?
+5. Como o gradiente descendente (e Gauss-Seidel/Kaczmarz) se relaciona com a solução de norma mínima, e como o espectro de `AᵀA` prevê a velocidade de convergência?
+6. Qual é a vantagem de um método iterativo sobre o direto quando `A` é grande e esparsa?
 
 ---
 
-## 13. Direção para o futuro artefato de portfólio
+## 6. Experimentos
 
-O estudante deseja que o trabalho final continue disponível após a disciplina e possa ser citado como evidência de competência profissional. O resultado deverá ser suficientemente documentado para que outra pessoa consiga compreender o problema, reproduzir experimentos, conferir os métodos e avaliar os resultados.
+**Convenção de nomes:** `EXP1…EXP9` são experimentos deste trabalho. `E5` (sem prefixo EXP) refere-se sempre ao **exercício E5 do livro** de Pereira e Paixão.
 
-Isso sugere, em uma fase futura, dar atenção a:
+Classificação sugerida: **N** = núcleo (recomendado), **O** = opcional.
 
-- documentação da modelagem matemática;
-- explicação da correspondência entre equações e cálculos;
-- registro dos experimentos e dos parâmetros utilizados;
-- resultados reproduzíveis;
-- validação dos cálculos por casos conhecidos;
-- testes de casos-limite, especialmente matrizes singulares ou mal condicionadas;
-- referências bibliográficas completas;
-- histórico de desenvolvimento e decisões técnicas.
+| ID | Experimento | O que mostra | |
+|---|---|---|---|
+| EXP1 | Exemplo 2×2 do livro (exercício E5 do livro), passo a passo (seção 4.3) | Posto, núcleo `(1,−1,−1,1)`, solução de norma mínima vs. imagem verdadeira, efeito do raio diagonal. Serve como **teste de referência** com números exatos. | N |
+| EXP2 | Grade `N×N` com raios horizontais e verticais | `rank = 2N−1`; os fantasmas como imagens; "o que os raios não veem". | N |
+| EXP3 | Acrescentar direções de raios (diagonais, outros ângulos) | Posto crescendo, núcleo encolhendo; quantas direções bastam. | N/O |
+| EXP4 | Reconstrução por norma mínima de um phantom com poucos ângulos | Artefatos/suavização: a imagem de norma mínima difere da verdadeira por um elemento do núcleo. | N |
+| EXP5 | Ruído nas medições | Inconsistência, mínimos quadrados, erro vs. nível de ruído. | N |
+| EXP6 | Gradiente descendente: verificar `lim x^k = x_min + P_N x⁰`, a taxa `max|1−αλᵢ|`, e divergência para `α > 2/λ_max` | Teoria prevendo o experimento (a "virada" matemática). | N |
+| EXP7 | Gauss-Seidel/Kaczmarz vs. GD vs. QR direto | Custo, convergência, memória em `A` esparsa. | N/O |
+| EXP8 | `x⁰ ≠ 0` | O limite desloca-se por `P_N x⁰`, ou seja, ilustra que a "solução" depende do chute inicial na direção do núcleo. | O |
+| EXP9 | Comparar `x_min` vs. `x` de equações normais resolvidas literalmente (condicionamento) | `cond(AᵀA) = cond(A)²`; quando QR é preferível. | O |
 
-Entretanto, **não há ainda decisão sobre como isso será implementado**. O requisito neste estágio é apenas preservar a intenção de construir algo reproduzível, bem explicado e apresentável profissionalmente.
-
----
-
-## 14. Referências e proveniência do conteúdo
-
-### 14.1. Material oficial da disciplina
-
-**Universidade Federal do Rio de Janeiro — Sistema Integrado de Gestão Acadêmica (SIGA).** ICP248 — Computação Científica e Análise de Dados. Ementa consultada em 15 dez. 2026.  
-<https://www.siga.ufrj.br/sira/repositorio-curriculo/disciplinas/EB969EC3-0A2A-0890-4824-AA596BC30556.html>
-
-### 14.2. Material teórico principal
-
-**PEREIRA, João Victor Lopez; PAIXÃO, João Antonio Recio.** *Computação Científica e Análise de Dados*. Rio de Janeiro, 14 out. 2026. Material fornecido à disciplina.
-
-Seções especialmente relevantes:
-
-- Seção 1.1.7, “Separação de Ondas (Interpolação Senoidal)”, páginas impressas 13–15. Apresenta o cenário do produtor musical, a combinação linear de ondas e a interpretação matricial dos coeficientes.
-- Exercício E7, página impressa 79 e continuação na página seguinte. Discute duas frequências (1 Hz e 5 Hz), a escolha de instantes de amostragem e a impossibilidade de identificação provocada por aliasing.
-- Capítulo 2.6, “Mínimos Quadrados”. Desenvolve a função de erro quadrático, a interpretação por norma, a solução de mínimos quadrados e a fatoração QR.
-
-### 14.3. Anotações de aula
-
-**Caderno CoCADa — Juliana.** Anotações manuscritas disponibilizadas pelo estudante.
-
-Páginas especialmente relevantes para a relação curricular:
-
-- Páginas 1–2: motivação para minimizar a soma dos erros quadráticos e interpretação como distância entre vetores.
-- Páginas 3–8: regressão/ajuste de curvas, formulação matricial, equações normais, projeção e QR/Gram-Schmidt.
-
-As páginas são manuscritas e devem ser consultadas visualmente caso seja necessário conferir uma notação específica.
-
-### 14.4. Apostila complementar
-
-**TEIXEIRA, Marcello Goulart.** *Apostila de CoCADa*. April 2026. Material complementar fornecido pelo estudante. A apostila é útil para contexto geral da disciplina, mas o vínculo mais direto do tema de separação senoidal foi localizado no livro de João Victor Lopez Pereira e João Antonio Recio Paixão.
-
-### 14.5. Material informal de sugestões
-
-**Sugestões de Temas.pdf.** Documento informal disponibilizado pelo professor. Contém uma lista ampla de tipos de dados, operações de álgebra linear, problemas e aplicações. O tema de separação de ondas aparece de maneira diretamente desenvolvida no livro teórico; o documento de sugestões reforça a orientação geral de transformar dados de diferentes tipos em representações matemáticas e operações lineares.
+**Fio condutor do experimento (provisório):** EXP1 → EXP2 → EXP4 → EXP5 → EXP6 → EXP7. Isso é um esboço de narrativa, não um plano de implementação nem a estrutura final do vídeo.
 
 ---
 
-## 15. Prompt de continuidade para uma nova conversa
+## 7. Hipóteses, limitações e o que NÃO afirmar
 
-O texto abaixo pode ser copiado como primeira mensagem de uma conversa nova, junto com este arquivo:
+**Hipóteses do modelo:** (1) a imagem é bem representada por uma grade de valores constantes por pixel; (2) as medições são somas lineares com coeficientes conhecidos; (3) a geometria dos raios é conhecida; (4) as diferenças entre a medição e o modelo são tratadas como ruído/resíduo.
 
-> Estou desenvolvendo o trabalho final da disciplina Computação Científica e Análise de Dados (CoCADa), da UFRJ. Leia o documento de contexto anexado e considere-o como a especificação atual do tema escolhido.
+**Limitações e cuidados:**
+- **Informação perdida é perdida.** Componentes no núcleo não afetam nenhuma medição; **nenhum algoritmo** recupera sua parte da imagem sem hipóteses adicionais. A norma mínima atribui **zero** a essa parte (por construção, ela escolhe o ponto do espaço-linha).
+- **Norma mínima é um prior, não uma verdade.** Ela favorece soluções de baixa energia; nada garante que a imagem real seja assim.
+- **Densidades não negativas.** O modelo físico exige `x ≥ 0`; mínimos quadrados/norma mínima podem gerar valores negativos. Impor `x ≥ 0` é um problema de otimização com restrições (o livro menciona a restrição de não negatividade em outro exemplo, o do nutricionista); **[EXTERNO]** para este trabalho.
+- **"Inverse crime" [EXTERNO]:** gerar as medições com a mesma `A` usada na reconstrução e sem ruído torna o problema artificialmente fácil. Deve-se declarar isso, ou usar ruído/uma discretização diferente para gerar os dados.
+- **Mal condicionamento:** autovalores positivos pequenos de `AᵀA` tornam a convergência lenta e amplificam o ruído na solução exata.
+- **Não é tomografia clínica.** Reconstrução real usa outros modelos e algoritmos (retroprojeção filtrada, transformada de Radon, correções físicas). O trabalho demonstra a **formulação algébrica** em um modelo simplificado, como o do livro. Não prometa qualidade clínica.
+- **Não estender para além do verificável:** toda afirmação de convergência ou equivalência (por exemplo, Seidel ≡ Kaczmarz, caso semidefinido) deve ser derivada ou testada antes de ser afirmada no vídeo.
+
+---
+
+## 8. Extensões possíveis (todas **[EXTERNO]**, nenhuma obrigatória)
+
+- Regularização de Tikhonov (`‖Ax−b‖² + λ‖x‖²`), parada antecipada do GD como regularização ("semi-convergência" com ruído).
+- Mínimos quadrados não negativos; regularização por variação total ou esparsidade.
+- Retroprojeção filtrada / transformada de Radon / teorema da fatia de Fourier, como contraste com a abordagem algébrica.
+- Pseudoinversa e SVD truncada (cuidado: tangencia a Parte 2; usar só como observação).
+- Geometria de raios mais realista (comprimentos de interseção, feixes em leque).
+- Gauss-Newton/Newton para modelos não lineares de atenuação (ementa menciona Newton).
+Critério para incluir: só se couber com profundidade; o documento de contexto anterior do estudante já recomenda **poucos experimentos bem analisados** em vez de muitos superficiais.
+
+---
+
+## 9. Direção de portfólio
+
+Intenção do estudante: o artefato deve permanecer disponível, bem documentado e referenciável como evidência de competência. Isso sugere preservar:
+- documentação da modelagem (equação ↔ cálculo);
+- **casos de referência verificáveis** (por exemplo, o 2×2 do E5 com `x_min = (1.5, 3.5, 2.5, 4.5)`; a identidade de ranks `2N−1`);
+- registro de experimentos e parâmetros (semente, nível de ruído, ângulos, `α`, tolerância);
+- testes de casos-limite (posto deficiente, `α` fora do limite, linhas dependentes, ruído alto);
+- resultados reproduzíveis por terceiros;
+- referências completas e histórico de decisões.
+
+### 9.1. Estrutura do repositório (esboço)
+
+```
+tomografia-cocada/
+├── README.md              # português primeiro, inglês depois; resultados-chave e como reproduzir
+├── docs/                  # dedução matemática e registro de decisões (PT principal, EN secundário)
+├── src/tomo/              # matriz A, solvers próprios, phantoms
+├── tests/                 # casos de referência (E5, rank 2N−1) e comparação com bibliotecas
+├── experiments/           # um script por experimento (EXP1…EXP9), semente fixa
+├── results/               # figuras e dados gerados
+└── pyproject.toml         # dependências com versões fixadas
+```
+
+
+---
+
+## 10. Requisitos e decisões do projeto
+
+### 10.1. Tema, modelo e escopo
+
+| Item | Requisito |
+|---|---|
+| Tema | Tomografia: reconstruir uma imagem a partir de projeções (Partes 1 e 3). |
+| Modelo de `A` | `Aᵢⱼ ∈ {0,1}`, como no livro e no caderno. O trabalho **cita explicitamente** as alternativas **[EXTERNO]**: comprimentos de interseção raio-pixel e a medição como logaritmo da atenuação da intensidade (lei de Beer-Lambert), como justificativa da simplificação. |
+| Imagens | Duas, sintéticas: o **boneco de palitos do caderno** (p. 18, grade 5×5, binário) e o **Shepp-Logan** (tons de cinza). |
+| Grades | **N = 2** (exemplo exato do livro, seção 1.1.5 e exercício E5, p. impressa 78), **N = 5** (boneco) e **N = 64** (Shepp-Logan, `n = 4096` incógnitas), para mostrar como o aumento de `N` afeta a reconstrução. |
+| Raios redundantes | No caso didático, **removidos** (mantém válido o Gram-Schmidt do caderno, que exige linhas LI). Tratamento explícito (QR com pivoteamento/pseudoinversa) só se sobrar tempo. Nos experimentos com ruído, equação normal e gradiente descendente não exigem posto completo. |
+| Ruído e *inverse crime* | Dois regimes. Experimentos sobre núcleo e norma mínima: dados **sem ruído**, com o *inverse crime* declarado no vídeo (gerar e reconstruir com a mesma `A`). Experimentos de robustez: **ruído gaussiano aditivo em `b`**, em alguns níveis relativos. O *inverse crime* não será quebrado (falta um segundo modelo natural com 0/1); apenas discutido como limitação. |
+| Métodos | **Núcleo:** QR para a norma mínima; gradiente descendente (caderno p. 46–48); Gauss-Seidel sobre `AAᵀy = b`, com **derivação** da equivalência com Kaczmarz. **Opcional:** Jacobi sobre `AᵀA`, como comparação curta. |
+| Extensões | Praticamente nenhuma. Uma frase sobre o que vem depois (não negatividade, Tikhonov, retroprojeção filtrada) e no máximo **uma** extensão pequena **[EXTERNO]**: parada antecipada do gradiente descendente com ruído. |
+| Formato | **Experimentos pré-definidos e reproduzíveis** (figuras e animações geradas por scripts, resultados registrados). Aplicação interativa só como bônus posterior. |
+
+### 10.2. Tecnologia e organização
+
+| Item | Requisito |
+|---|---|
+| Linguagem | **Python.** |
+| Princípio 1 | **Núcleo próprio, bibliotecas como oráculo.** A construção de `A`, o Gram-Schmidt e a solução `x = Q(Rᵀ)⁻¹b`, o gradiente descendente e o Gauss-Seidel/Kaczmarz são implementados em NumPy pelo estudante. `numpy.linalg.qr`, `scipy.linalg.lstsq` e `numpy.linalg.pinv` entram apenas nos **testes**, para conferir o código próprio. |
+| Bibliotecas | NumPy (núcleo), SciPy (`sparse`, para armazenar `A`), Matplotlib (figuras e animações), scikit-image (apenas para obter e redimensionar o Shepp-Logan), pytest (testes). Sem Jupyter, PyTorch ou frameworks de ML; notebooks só para visualização, se necessário. |
+| Boneco de palitos | Definido **diretamente no código como uma matriz 5×5 de zeros e uns**, copiada do padrão do caderno (p. 18), sem biblioteca nem arquivo de imagem. |
+| Custo em N = 64 | O Gram-Schmidt próprio é adequado para N = 2 e N = 5. Em N = 64 ele fica lento e perde ortogonalidade quando há raios quase dependentes; isso será tratado como **experimento** (Gram-Schmidt próprio vs. QR de biblioteca em estabilidade e tempo). A reconstrução em N = 64 usa o QR de biblioteca ou os métodos iterativos. |
+| Idioma | Trabalho **bilíngue**, com o **português como língua principal** (aparece primeiro) e o **inglês como versão secundária**, em README e documentação. Objetivo primário: acadêmico; secundário: alcance de portfólio. |
+| Idioma do código | Identificadores e docstrings em **inglês**; comentários explicativos em **português**. |
+| Orçamento de tempo do vídeo | Total de ~19 min (limite 15–20), distribuído conforme a tabela abaixo. **Princípio:** o professor já domina o conteúdo, então as deduções entram como **recordação objetiva** dos passos essenciais (sem ensinar); o espaço do vídeo valoriza o **que foi produzido** (experimentos, resultados, análises). As deduções não podem faltar, porque a avaliação verifica a ligação com a disciplina. |
+
+**Distribuição do vídeo:**
+
+| Bloco | Min | Conteúdo |
+|---|---|---|
+| Abertura e problema | 1,5 | Tomografia, motivação, pergunta central |
+| Modelo e exemplo 2×2 | 3,5 | `Ax = b`, posto, núcleo, imagem verdadeira vs. norma mínima (exercício E5 do livro) |
+| Grade `N×N` | 2 | Posto e fantasmas como imagens; efeito das direções de raios |
+| Norma mínima por QR | 3,5 | `x = Q(Rᵀ)⁻¹b` |
+| Reconstruções | 2 | Boneco, Shepp-Logan, efeito de `N` (2 → 5 → 64) |
+| Ruído e mínimos quadrados | 1,5 | Equação normal, robustez |
+| Iterativos | 3,5 | Gradiente descendente, autovalores, Gauss-Seidel ≡ Kaczmarz |
+| Conclusões e limites | 1 | O que se afirma e o que não |
+| Referências | 0,5 | |
+
+Se apertar, o primeiro corte é o Jacobi (já opcional) e a parada antecipada; as deduções de QR e de convergência não são reduzidas.
+| Reprodutibilidade | Cada experimento roda com um comando, semente e parâmetros registrados; testes com valores conhecidos (por exemplo, o 2×2 do E5 com `x_min = (1.5, 3.5, 2.5, 4.5)` e `rank = 2N−1`); dependências com versões fixadas; integração contínua no GitHub rodando os testes; licença (por exemplo MIT) e `CITATION.cff`. |
+| Estrutura do repositório (esboço) | Ver seção 9.1. |
+
+### 10.3. Pendências
+
+1. **Convenção do 0/1 para raios** (quais pixels cada raio "toca") e **conjunto de direções** a usar. Há uma proposta em avaliação (seção 4.4): raios como retas discretas `q·i − p·j = c`.
+2. **Níveis de ruído** exatos (por exemplo, 0%, 1%, 5%).
+3. **Ferramentas de hospedagem e de edição/gravação do vídeo.**
+
+---
+
+## 11. Referências e proveniência
+
+### 11.1. Materiais da disciplina
+- UFRJ/SIGA. *ICP248 — Computação Científica e Análise de Dados* (ementa). Consultada em 15 dez. 2026. https://www.siga.ufrj.br/sira/repositorio-curriculo/disciplinas/EB969EC3-0A2A-0890-4824-AA596BC30556.html
+- PEREIRA, J. V. L.; PAIXÃO, J. A. R. *Computação Científica e Análise de Dados*. Rio de Janeiro, 14 out. 2026. Seção 1.1.5 (Tomografia), Figura F7, Exercício E5.
+- *Caderno CoCADa — Juliana* (anotações manuscritas); páginas listadas na seção 3.
+- TEIXEIRA, M. G. *Apostila de CoCADa*. Abr. 2026. Cap. 4 (Métodos iterativos).
+- *Sugestões de Temas.pdf* (material informal do professor): itens 5(b), 7(f), 85.
+
+### 11.2. Referências externas candidatas (**conferir os dados antes de citar**)
+- Kaczmarz, S. (1937), método de projeções sucessivas (origem do que hoje se chama ART/Kaczmarz).
+- Gordon, Bender & Herman (1970), "Algebraic Reconstruction Techniques (ART)…", *Journal of Theoretical Biology* (ART em tomografia).
+- Kak & Slaney, *Principles of Computerized Tomographic Imaging* (SIAM).
+- Hansen, P. C., *Discrete Inverse Problems: Insight and Algorithms* (SIAM) (regularização, semi-convergência).
+- Trefethen & Bau, *Numerical Linear Algebra*; Boyd & Vandenberghe, *Introduction to Applied Linear Algebra*; Solomon, *Numerical Algorithms* (bibliografia da ementa; verificar quais capítulos tratam de norma mínima, QR e métodos iterativos).
+
+---
+
+## 12. Prompt de continuidade (copie como primeira mensagem de uma nova conversa, junto com este arquivo)
+
+> Estou desenvolvendo o trabalho final de Computação Científica e Análise de Dados (CoCADa, UFRJ). Leia o documento de contexto anexado e trate-o como a especificação atual do tema: **tomografia — reconstruir uma imagem a partir de projeções**, ligando Parte 1 (sistemas lineares, núcleo, norma mínima, QR, mínimos quadrados) e Parte 3 (métodos iterativos, gradiente descendente, autovalores e convergência). O entregável é um vídeo de 15 a 20 minutos com referências, avaliado pela profundidade matemática e pela ligação clara com o conteúdo da disciplina; também quero que o resultado vire um artefato de portfólio profissional bem documentado e reproduzível. Não quero centrar o trabalho em PCA, clusterização ou K-means.
 >
-> O tema é “Identificação e separação de componentes sinusoidais em sinais de áudio por mínimos quadrados”. A ideia central é modelar um sinal observado como combinação linear de funções sinusoidais de referência, construir uma matriz com essas funções avaliadas nos instantes de amostragem e estimar os coeficientes por sistemas lineares e mínimos quadrados. O trabalho deve explorar a relação com combinação linear, posto e independência linear, existência e unicidade, norma euclidiana, projeção, equações normais e fatoração QR. O exemplo de aliasing do exercício E7 do livro da disciplina é uma referência importante.
->
-> O entregável será um vídeo acadêmico de 15 a 20 minutos, com referências, mas o artefato também deverá se tornar um projeto de portfólio profissional, bem documentado e reproduzível. Quero priorizar profundidade matemática e clareza da ligação com CoCADa. Não quero trabalhar com PCA, clusterização ou K-means.
->
-> **Importante: ainda estamos alinhando o tema e seu escopo. Não defina agora a arquitetura da aplicação, a estrutura de diretórios, a linguagem, as bibliotecas ou o código.** Primeiro ajude a consolidar a pergunta central, o problema matemático, as hipóteses, o que será efetivamente demonstrado, os experimentos conceitualmente relevantes e as limitações do modelo. Diferencie o que está explicitamente nos materiais da disciplina de possíveis extensões de processamento de sinais. Não afirme que mínimos quadrados separa genericamente instrumentos musicais: o escopo é a identificação de componentes sinusoidais representadas pelas funções de referência escolhidas.
->
-> Ao propor decisões, apresente justificativas matemáticas e preserve a possibilidade de transformar o trabalho em um artefato de portfólio de alta qualidade.
+> **Importante: tema, modelo, escopo, linguagem (Python) e arquitetura geral estão decididos (seção 10). Resolva as pendências da seção 10.3 propondo e justificando, e não gere código final nem trate como aprovado o que eu ainda não confirmei.** Distinga sempre o que está nos materiais da disciplina do que é extensão, e verifique antes de afirmar qualquer equivalência ou resultado de convergência. Comece resumindo, com suas palavras, o problema, as decisões da seção 10 e as pendências.
 
 ---
 
-## 16. Resumo executivo
+## 13. Resumo executivo
 
-O projeto pretende demonstrar como uma gravação de áudio pode ser tratada como um vetor de observações que se deseja representar por uma combinação linear de ondas sinusoidais. Cada onda de referência amostrada forma uma coluna de uma matriz `A`; os coeficientes desconhecidos formam um vetor `c`; e as observações formam um vetor `w`. O problema básico é `A c = w`. Quando as observações não podem ser reproduzidas exatamente, estima-se `c` por mínimos quadrados, minimizando `||A c - w||²`.
-
-A aplicação permite tornar concretos conteúdos centrais de CoCADa: sistemas lineares, combinação linear, independência de colunas, posto, mínimos quadrados, projeção ortogonal, equações normais e fatoração QR. O exercício E7 do material teórico oferece um caso particularmente didático: duas ondas de frequências diferentes se tornam indistinguíveis nos instantes de amostragem escolhidos, produzindo uma matriz singular e impedindo a identificação única de seus coeficientes.
-
-O projeto deve deixar claro que esse método demonstra a separação de componentes sinusoidais dentro de um modelo especificado; ele não é, sem hipóteses adicionais e técnicas mais avançadas, um separador universal de instrumentos musicais. O tema está escolhido, mas a solução técnica ainda não foi projetada.
+Reconstruir uma imagem a partir de projeções por raios X leva, no modelo simplificado da disciplina, ao sistema `Ax = b`: cada pixel é uma incógnita, cada raio é uma equação com coeficientes 0/1. Com poucos raios há mais incógnitas que equações e `A` tem núcleo: existem imagens ("fantasmas") invisíveis a todas as medições, e o sistema tem infinitas soluções. No exemplo 2×2 do livro, `rank(A) = 3`, o núcleo é gerado por `(1,−1,−1,1)` e um raio diagonal restaura a unicidade. Escolhe-se a solução de **norma mínima**, que se obtém por QR de `Aᵀ` (`x = Q(Rᵀ)⁻¹b`), e, com dados ruidosos, por **mínimos quadrados**. Como `A` é esparsa e grande, estudam-se métodos iterativos: o **gradiente descendente** `x^{k+1} = (I − αAᵀA)x^k + αAᵀb` converge, se `α < 2/λ_max`, para `x_min + P_N x⁰`, que é a solução de norma mínima quando `x⁰ = 0`, com taxa dada pelos autovalores de `AᵀA`; Gauss-Seidel sobre `AAᵀy = b` corresponde ao método de Kaczmarz (ART). O trabalho deve deixar claro o que a matemática permite afirmar (a parte invisível é inatingível sem hipóteses extras; norma mínima é um critério, não a verdade) e o que fica fora do modelo (física real, não negatividade, retroprojeção filtrada).

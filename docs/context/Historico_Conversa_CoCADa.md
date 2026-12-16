@@ -1,6 +1,6 @@
 # Histórico da conversa — Trabalho final de CoCADa (resumo cronológico)
 
-> Resumo fiel das etapas e decisões da conversa com o Claude, escrito em 16 dez. 2026. **Não é uma transcrição literal** (a ferramenta não expõe o texto bruto da conversa). O documento de contexto `Contexto_Trabalho_CoCADa - Claude (11).md` é a fonte da verdade; este arquivo só registra como se chegou a ele.
+> Histórico resumido, não transcrição literal. Esta versão incorpora a atualização GPT (2), de 16 dez. 2026, 14h32 (horário de Brasília). A especificação vigente é `Contexto_Trabalho_CoCADa - GPT (12).md`; este arquivo registra decisões e ações realizadas.
 
 ## 1. Pedido inicial
 O estudante precisa produzir o trabalho final da disciplina **Computação Científica e Análise de Dados** (UFRJ): uma aplicação, apresentação ou vídeo (15 a 20 min, com referências) que mostre uma aplicação de qualquer assunto da disciplina, avaliado pela profundidade matemática e pela ligação com o conteúdo. Também quer transformar o trabalho em portfólio profissional (repositório documentado). Quer evitar a Parte 2 (PCA, clusterização, K-means). Materiais enviados: Caderno CoCADa (Juliana, manuscrito), Apostila (Marcello), livro de Pereira e Paixão e Sugestões de Temas do professor.
@@ -38,3 +38,18 @@ O estudante precisa produzir o trabalho final da disciplina **Computação Cient
 
 ## 7. Estado ao final desta conversa (09h18, 16 dez. 2026)
 Todas as decisões tomadas; próximo passo é o marco **M1** (matriz `A` e teste do exercício E5). Pendência única: divisão do trabalho de codificação.
+
+
+## 8. Atualização GPT (2) — divisão de implementação, portfólio e M1
+
+Data: 16 dez. 2026, 14h32 (horário de Brasília).
+
+1. O estudante aprovou a divisão de implementação: GPT fica responsável por propor arquitetura, desenvolver os módulos dentro do escopo, explicar decisões matemáticas e revisar código/resultados; o estudante acompanha e compreende a implementação, executa no próprio ambiente, verifica resultados e administra Git/GitHub e commits.
+2. Ficou estabelecido que o repositório GitHub será desenvolvido por etapas reais e verificáveis. Cada commit deve representar uma unidade de trabalho com propósito claro; não serão retroagidas datas nem fabricado histórico.
+3. Foi especificada uma sequência de commits desde a estrutura inicial, arquivo de contexto/histórico, matriz de raios, teste E5 e EXP1 até os marcos M2–M7. O roteiro detalhado está em `docs/portfolio_commits.md` e na seção 10.8 do contexto GPT (12).
+4. Foi criado o esqueleto do projeto Python `tomografia-cocada-m1`, com `.gitignore`, `LICENSE`, `pyproject.toml`, `README.md`, pacote `src/tomo/`, testes e experimento.
+5. M1 foi implementado: construção da matriz `A` por retas discretas `c=q*i-p*j`, com índices row-major e ordenação dos raios pela primeira ocorrência. Para N=2 e direções `(0,1),(1,0)`, a matriz reproduz as linhas horizontais e verticais do exercício E5.
+6. O teste `tests/test_e5.py` passou (`1 passed`). Ele verifica a matriz de referência, `b=(5,7,4,8)`, posto 3 (usando rotina numérica apenas no teste), vetor do núcleo `(1,-1,-1,1)`, consistência de `x_min=(1.5,3.5,2.5,4.5)` e ortogonalidade da solução ao núcleo.
+7. O script `experiments/exp1_e5.py` foi executado e imprimiu a matriz e medições previstas. O resultado textual foi registrado em `results/exp1_e5.txt`.
+8. O estado foi atualizado: M0 e M1 concluídos; M2 é o próximo marco. O prazo permanece 23h59 de 16 dez. 2026.
+9. Os arquivos sucessores desta atualização são `Contexto_Trabalho_CoCADa - GPT (12).md` e `Historico_Conversa_CoCADa - GPT (2).md`. Na próxima atualização, os contadores devem avançar para GPT (13) e GPT (3).
