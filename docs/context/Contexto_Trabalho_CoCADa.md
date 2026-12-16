@@ -1,12 +1,12 @@
 # Documento de contexto — Trabalho final de CoCADa
 ## Tema: Tomografia — reconstruir uma imagem a partir de projeções (Partes 1 e 3)
 
-**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (13).md`  |  **Versão:** 12  |  **Data:** 16 dez. 2026, 14h32 (horário de Brasília)
+**Arquivo:** `Contexto_Trabalho_CoCADa - GPT (16).md`  |  **Versão:** 16  |  **Data:** 16 dez. 2026, 17h03 (horário de Brasília)
 **Disciplina:** Computação Científica e Análise de Dados (CoCADa; código ICP248 no SIGA), UFRJ
 **Entregável acadêmico:** vídeo de 15 a 20 minutos (alvo ~19 min), referências incluídas
 **Entregável paralelo:** artefato de portfólio profissional, documentado, reproduzível e referenciável
 **Prazo:** tudo (código, resultados e vídeo gravado) deve estar entregue **até 23h59 de 16 dez. 2026**.
-**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0 e M1 concluídos; próximo marco: M2. O repositório inicial e a matriz de raios do E5 foram implementados e verificados; plano de commits e publicação no GitHub está na seção 10.8.
+**Estado do projeto:** decisões de modelo, escopo, ferramentas, entrega e divisão do trabalho estão tomadas. M0 e M1 concluídos e publicados no GitHub; ambiente validado no Linux Mint com uv 0.13.16, Python 3.12.16 e teste E5 aprovado. A implementação de M2 está preparada e aguarda execução/validação pelo estudante. M3 será o próximo marco após a validação de M2.
 
 ---
 
@@ -20,7 +20,7 @@
 6. O estudante **não quer centrar o trabalho na Parte 2** (PCA, clusterização, K-means). SVD/pseudoinversa podem aparecer, no máximo, como observação.
 7. Mantenha a intenção de portfólio: tudo deve poder ser verificado, reproduzido e documentado.
 8. **Disciplina de escopo (regra do estudante, prioritária):** atenha-se **estritamente** ao que o estudante determinou neste documento. Não proponha casos de teste, verificações, experimentos, demonstrações ou extensões novas, nem amplie o escopo. A profundidade matemática é a do **Caderno CoCADa (Juliana)**, que reflete como o professor apresentou o conteúdo; o livro de Pereira e Paixão tem nível mais alto e **não** deve servir de pretexto para aumentar o escopo (usá-lo apenas para a seção 1.1.5 e o exercício E5). Fontes externas só no estritamente necessário. Se algo não está especificado aqui, não o invente: omita ou pergunte. Detalhes do prazo na seção 10.5.
-9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo e os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF). A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e continuar pelo próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas. A cada nova resposta, gerar a versão seguinte do contexto e do histórico, identificadas como `GPT (n)` e com os contadores incrementados.
+9. **Este documento é autossuficiente.** Em uma conversa nova, o estudante anexa este arquivo e os materiais de referência (Caderno CoCADa, livro de Pereira e Paixão, Apostila do Marcello e Sugestões de Temas, em PDF). A IA deve ler este documento por inteiro, resumir em poucas linhas o estado atual e continuar pelo próximo marco pendente (seção 10.4), sem reabrir decisões já tomadas. A cada nova resposta, gerar a versão seguinte do contexto e do histórico, identificadas como `GPT (n)` e com os contadores incrementados. A versão de contexto vigente é GPT (16) e a de histórico é GPT (6); as próximas são GPT (17) e GPT (7).
 
 ---
 
@@ -369,14 +369,14 @@ Prazo: todos os marcos, incluindo o vídeo gravado e entregue, até **23h59 de 1
 |---|---|---|---|
 | M0 | **Concluído** | Especificação fechada (seções 4 e 10) | Decisões registradas |
 | M1 | **Concluído por GPT (13); teste executado** | `src/tomo/rays.py`, `tests/test_e5.py`, `experiments/exp1_e5.py` | A matriz para `(0,1),(1,0)` em N = 2 reproduz a ordem `h₁,h₂,v₁,v₂`, `b = (5,7,4,8)`, `rank = 3`, núcleo gerado por `(1,−1,−1,1)` e referência `x_min = (1.5,3.5,2.5,4.5)`. O teste verifica consistência e ortogonalidade de `x_min` ao núcleo; o solucionador QR próprio continua reservado a M4. `pytest`: 1 teste aprovado. O script EXP1 foi executado e imprimiu a matriz e as medições esperadas. |
-| M2 | **Próximo** | `src/tomo/phantoms.py` (boneco 5×5), exemplo N = 5 com `k=1` e `k=2` | Projeções e reconstruções do boneco; postos 21 e 25 conforme a tabela da seção 4.4. **Padrão do boneco (leitura provisória da p. 18 do caderno; o estudante deve confirmar olhando a página):** linhas `00000 / 00100 / 01110 / 00100 / 01010` |
-| M3 | Pendente | Shepp-Logan 64×64 (scikit-image + redimensionamento), `A` esparsa para `k=3` e `k=5`, `tests/test_rank_table.py`, `exp2`, `exp3` | Dimensões e postos da tabela da seção 4.4 reproduzidos; imagens dos fantasmas |
+| M2 | **Implementação preparada; aguardando validação local** | `src/tomo/phantoms.py` (boneco 5×5), `directions_for_order(k)` em `rays.py`, `experiments/exp_m2_phantom_5x5.py`, `tests/test_phantom_5x5.py` | O phantom binário da p. 18 é confirmado como `00000 / 00100 / 01110 / 00100 / 01010`. Para N = 5: `k=1` gera `A` de dimensão 28×25 e posto 21; `k=2` gera 80×25 e posto 25. M2 cobre phantom e projeções; **não** inclui reconstrução, reservada a M4. |
+| M3 | Pendente | Phantom Shepp-Logan 64×64 (scikit-image + redimensionamento), suporte a `A` esparsa para N = 64, `tests/test_rank_table.py`, EXP2 e EXP3 | Dimensões e postos da tabela da seção 4.4 reproduzidos para os casos N = 64, `k=3` e `k=5`; imagens dos fantasmas e projeções previstas |
 | M4 | Pendente | `src/tomo/solvers.py`, `exp4`, `exp6`, `exp7` | QR próprio em casos pequenos; gradiente descendente; Gauss-Seidel/Kaczmarz no caso exato consistente (com a derivação das atualizações); comparação com oráculos |
 | M5 | Pendente | `src/tomo/noise.py`, `exp5` | Ruído `ρ ∈ {0, 1%, 5%}` aplicado com sementes fixas |
 | M6 | Pendente | README PT/EN, `docs/math_pt.md`, `docs/references.md`, figuras em `results/` | Reexecução a partir das instruções do README e testes passando |
 | M7 | Pendente | Slides, gravação, edição, upload e entrega | Vídeo de ~19 min entregue no Classroom |
 
-**Mapa de experimentos por marco:** EXP1 em M1; EXP2 e EXP3 em M3; EXP4, EXP6 e EXP7 em M4; EXP5 em M5.
+**Mapa de experimentos por marco:** EXP1 em M1; EXP2 e EXP3 em M3; EXP4, EXP6 e EXP7 em M4; EXP5 em M5. O script `exp_m2_phantom_5x5.py` é um passo de preparação/validação do phantom 5×5 e não substitui nem renumera os EXP2/EXP3 já definidos.
 
 **Método aplicável por caso** (derivado da tabela da seção 4.4; confirmar em M4):
 
@@ -433,14 +433,14 @@ O GitHub será o repositório principal do artefato de portfólio. O histórico 
 | 2 | Matriz de raios | `src/tomo/__init__.py`, `src/tomo/rays.py` | `feat(rays): build projection matrix from integer discrete lines` |
 | 3 | Referência E5 | `tests/test_e5.py` | `test(rays): verify the 2x2 tomography reference case` |
 | 4 | EXP1 | `experiments/exp1_e5.py`, `results/exp1_e5.txt` | `feat(experiments): reproduce the E5 projection example` |
-| 5 | M2 | `src/tomo/phantoms.py`, scripts e resultados de EXP2/EXP4 conforme especificação | `feat(phantoms): add the 5x5 notebook phantom and projections` |
+| 5 | M2 | `src/tomo/phantoms.py`, `src/tomo/rays.py` (gerador das direções por `k`), `src/tomo/__init__.py`, `tests/test_phantom_5x5.py`, `experiments/exp_m2_phantom_5x5.py`, `results/m2_phantom_5x5.txt`, `.gitignore` e atualização do `README.md` | `feat(phantoms): add 5x5 notebook phantom and N=5 projections` |
 | 6 | M3 | matriz esparsa, `tests/test_rank_table.py`, Shepp-Logan, scripts/resultados EXP2/EXP3 | `feat(rays): support sparse projections for the 64x64 phantom` |
 | 7 | M4 | `src/tomo/solvers.py`, scripts/resultados EXP4/EXP6/EXP7, deduções matemáticas revisadas | `feat(solvers): implement minimum-norm and iterative methods` |
 | 8 | M5 | `src/tomo/noise.py`, EXP5 e resultados | `feat(noise): add reproducible relative Gaussian measurement noise` |
 | 9 | M6 | README PT/EN, `docs/math_pt.md`, `docs/math_en.md`, `docs/references.md`, `CITATION.cff`, `.github/workflows/tests.yml` | `docs: document the mathematical model and reproducible workflow` |
 | 10 | M7 | roteiro e slides em `video/`, referências finais | `docs(video): add presentation script and final slides` |
 
-O roteiro de terminal, com comandos `git add` e `git commit` para cada etapa, está em `docs/portfolio_commits.md`. Após o último commit, criar a tag `v1.0-submission` e publicar `main` e a tag no GitHub.
+O roteiro de terminal, com comandos `git add` e `git commit`, é mantido externamente em `portfolio_commits - GPT (n).md` e **não deve ser incluído no repositório**. Após o último commit, criar a tag `v1.0-submission` e publicar `main` e a tag no GitHub.
 
 **Cuidados de publicação:** não incluir `.venv/`, caches, credenciais, arquivos pessoais nem os PDFs integrais dos materiais da disciplina. Não publicar documentos de terceiros cuja distribuição não esteja autorizada. Usar `docs/references.md` para identificar as fontes e as páginas. Antes de tornar o repositório público, conferir autoria, licença, links, documentação e resultados.
 
@@ -572,3 +572,23 @@ Procedimento recomendado sem root: instalar o gerenciador `uv` no espaço do pr�
 Observação de documentação: o README do ZIP inicial dizia Python 3.10+, mas o `pyproject.toml` declara `requires-python = ">=3.11"`. O requisito efetivo do pacote é o do `pyproject.toml`; corrigir o README para >=3.11 em atualização do pacote.
 
 Estado: M1 segue implementado no ZIP inicial, mas a instalação/testes no Linux Mint ainda precisam ser confirmados. Não avançar M2 antes de confirmar a execução dos testes.
+
+
+---
+
+## Registro de atualização — GPT (16)
+
+### Validação do ambiente, estado do GitHub e preparação de M2
+
+1. **Ambiente confirmado pelo estudante:** `uv 0.13.16`, `Python 3.12.16`; `python -m pytest` concluiu com `1 passed`. M1 está validado na máquina Linux Mint, sem privilégios de administrador.
+2. **GitHub:** o estudante criou e publicou `https://github.com/v-ambrizzi/tomografia-cocada`. O repositório foi inspecionado publicamente em 16 dez. 2026: é público, tem estrutura `src/tomo`, `tests`, `experiments`, `results` e `docs/context`, e o README informa M1 como estado. A página exibia oito commits na consulta. O usuário já havia incluído o contexto até GPT (12) e o histórico até GPT (2).
+3. **Arquivos de contexto a incorporar:** o estudante pode adicionar as versões de arquivo já produzidas e ainda não publicadas: contextos GPT (13), GPT (14), GPT (15), e históricos GPT (3), GPT (4), GPT (5). Esta atualização cria também `Contexto_Trabalho_CoCADa - GPT (16).md` e `Historico_Conversa_CoCADa - GPT (6).md`; ambos devem acompanhar o arquivo de contexto/histórico no commit de atualização documental.
+4. **Guia de commits:** por decisão do estudante, o guia não pertence ao repositório. A partir desta versão, o nome de arquivo externo é `portfolio_commits - GPT (n).md`, iniciando em `n=2`. Instruções de arquivos e mensagens de commit permanecem explícitas nas respostas.
+5. **Conferência do phantom:** foi inspecionada a página 18 do Caderno CoCADa. A transcrição binária correta, em ordem de cima para baixo, é `00000 / 00100 / 01110 / 00100 / 01010`; portanto, a leitura que antes estava marcada como provisória foi confirmada.
+6. **Correção da ordem de implementação:** o plano antigo associava “projeções e reconstruções” do phantom 5×5 a M2, embora `solvers.py` só esteja planejado para M4. Para não antecipar métodos nem quebrar o escopo, M2 fica limitado à imagem binária 5×5, à geração das direções `k=1` e `k=2`, às matrizes e projeções correspondentes e à conferência dos postos. A reconstrução do phantom passa para M4, quando os solucionadores forem implementados. EXP2 e EXP3 mantêm as definições originais e ficam em M3.
+7. **Implementação M2 preparada:** `stick_figure_5x5()` em `src/tomo/phantoms.py`; `directions_for_order(k)` em `src/tomo/rays.py`; exportações em `src/tomo/__init__.py`; teste `tests/test_phantom_5x5.py`; script `experiments/exp_m2_phantom_5x5.py`; saída `results/m2_phantom_5x5.txt`; atualização de `.gitignore` e README. A função de direções gera `(1,0)` mais os pares coprimos com `|p|<=k`, `1<=q<=k`, em ordem determinística.
+8. **Referências numéricas de M2:** para N=5, `k=1` são 4 direções, `A.shape=(28,25)`, `rank(A)=21`; para `k=2`, 8 direções, `A.shape=(80,25)`, `rank(A)=25`. Os postos são calculados apenas no teste com NumPy como oráculo. O script calcula `b=A x_true` sem chamar rotinas de posto. Os testes do pacote passaram no ambiente de desenvolvimento (`3 passed`: E5 e dois testes novos de M2).
+9. **Estado e commits:** M0 e M1 estão concluídos; M1 já está no repositório público. A próxima ação do estudante é (a) adicionar os documentos GPT13–GPT16 e Históricos GPT3–GPT6 em commit documental; (b) aplicar os arquivos M2, executar testes/experimento e criar um commit M2; (c) publicar com `git push origin main`. O guia atualizado permanece fora do repositório. M2 só será marcado concluído após validação pelo estudante.
+10. **Próximo estado:** depois da validação/commit M2, seguir para M3 (Shepp-Logan 64×64, matriz esparsa, EXP2/EXP3 e tabela de postos) e depois M4 (solucionadores e reconstruções).
+
+**Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (17).md` e `Historico_Conversa_CoCADa - GPT (7).md`.

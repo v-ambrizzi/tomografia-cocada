@@ -87,3 +87,18 @@ Data: 16 dez. 2026.
 4. Procedimento recomendado sem root: instalar `uv` pelo instalador standalone oficial no diretório do usuário; instalar Python 3.12 gerenciado pelo `uv`; criar `.venv` com esse interpretador; instalar o projeto com `uv pip`; executar os testes. Não executar `apt install`/`sudo` nem modificar o Python global.
 5. Foi identificada uma inconsistência no pacote inicial: `README.md` menciona Python 3.10+, enquanto `pyproject.toml` exige Python >=3.11. Para instalação, prevalece `pyproject.toml`; corrigir o README numa revisão do pacote.
 6. M1 continua sendo o marco atual. M2 só deve começar após o estudante confirmar que o ambiente instala e `python -m pytest` passa.
+
+
+## 11. Atualização GPT (6) — M1 validado, GitHub e preparação de M2
+
+1. O estudante confirmou que instalou o ambiente sem root no Linux Mint usando `uv 0.13.16`, Python `3.12.16`; o teste do E5 passou (`1 passed`).
+2. O estudante criou o repositório público https://github.com/v-ambrizzi/tomografia-cocada. O repositório foi inspecionado: contém a estrutura e os arquivos principais do M1; o README ainda identifica M1 como estado atual. A página mostrava oito commits na consulta. O usuário informou que adicionou documentação até contexto GPT (12) e histórico GPT (2).
+3. Foi decidido que `portfolio_commits - GPT (n).md` é um guia externo, não integrante do repositório; esta versão é GPT (2). As instruções de arquivos e mensagens de commit serão dadas em cada etapa.
+4. Foram preparados para inclusão documental os contextos GPT (13), GPT (14), GPT (15), GPT (16) e os históricos GPT (3), GPT (4), GPT (5), GPT (6). Devem ser adicionados em um commit de documentação, preservando os documentos antigos já publicados.
+5. A página 18 do Caderno CoCADa foi inspecionada visualmente. A imagem 5×5 é `00000 / 00100 / 01110 / 00100 / 01010`.
+6. O plano de M2 foi ajustado: M2 implementa o phantom, direções `k=1` e `k=2`, matrizes e projeções; reconstrução fica para M4, pois os solucionadores ainda não existem. EXP2/EXP3 preservam a definição original e permanecem em M3.
+7. M2 foi preparado com `stick_figure_5x5()` em `phantoms.py`, `directions_for_order(k)` em `rays.py`, teste e script de experimento. Para N=5, `k=1`: 4 direções, `A` 28×25, posto 21; `k=2`: 8 direções, `A` 80×25, posto 25. Os postos são verificados em testes por NumPy como oráculo, não no núcleo do código.
+8. A suíte passou no ambiente de desenvolvimento com `3 passed`. O estudante ainda precisa aplicar os arquivos, repetir os testes no Linux Mint e criar os commits; por isso M2 está preparado, mas não deve ser dado como concluído até essa validação.
+9. O próximo passo é adicionar o arquivo de contexto/histórico e então fazer o commit M2, seguindo o guia externo `portfolio_commits - GPT (2).md`.
+
+Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (17).md` e `Historico_Conversa_CoCADa - GPT (7).md`.
