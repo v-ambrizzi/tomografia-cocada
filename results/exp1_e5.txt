@@ -1,0 +1,20 @@
+M1 / EXP1 — Exercício E5 (grade 2x2)
+
+Matriz A (ordem das linhas: h1, h2, v1, v2):
+[[1 1 0 0]
+ [0 0 1 1]
+ [1 0 1 0]
+ [0 1 0 1]]
+
+Imagem de referência x_true = [2, 3, 2, 5]
+Medições b = A @ x_true = [5, 7, 4, 8]
+rank(A) = 3
+N(A) = span{(1, -1, -1, 1)}
+Solução de norma mínima x_min = [1.5, 3.5, 2.5, 4.5]
+
+Verificação da norma mínima: A @ x_min = b e x_min é ortogonal ao gerador
+do núcleo. Como o núcleo tem dimensão 1, isso identifica o ponto de menor
+norma entre as soluções consistentes.
+
+Execução: python experiments/exp1_e5.py
+Teste: pytest
