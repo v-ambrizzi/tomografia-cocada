@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software in academic work, please cite it using the metadata below.
+title: "Tomografia algébrica — Trabalho de CoCADa"
+type: software
+authors:
+  - family-names: "Ambrizzi"
+    given-names: "Vítor Fernandes de Carvalho"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/v-ambrizzi/tomografia-cocada"
+abstract: >-
+  Educational implementation of a simplified algebraic tomography model using
+  discrete integer rays and binary projection matrices. The project studies
+  rank and null spaces, minimum-norm solutions by QR, least squares, gradient
+  descent, Gauss-Seidel/Kaczmarz updates, and reproducible relative measurement
+  noise. It is a course project and is not intended for clinical use.
+keywords:
+  - algebraic tomography
+  - linear systems
+  - minimum-norm solution
+  - least squares
+  - QR factorization
+  - gradient descent
+  - Kaczmarz method
+  - scientific computing

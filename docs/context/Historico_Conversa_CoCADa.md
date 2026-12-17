@@ -1,6 +1,6 @@
 # Histórico da conversa — Trabalho final de CoCADa (resumo cronológico)
 
-> Histórico resumido, não transcrição literal. Esta versão incorpora a atualização GPT (3), de 16 dez. 2026, 14h32 (horário de Brasília). A especificação vigente é `Contexto_Trabalho_CoCADa - GPT (12).md`; este arquivo registra decisões e ações realizadas.
+> Histórico resumido, não transcrição literal. Esta versão incorpora a atualização GPT (11), de 17 dez. 2026. A especificação vigente é `Contexto_Trabalho_CoCADa - GPT (21).md`; este arquivo registra decisões e ações realizadas.
 
 ## 1. Pedido inicial
 O estudante precisa produzir o trabalho final da disciplina **Computação Científica e Análise de Dados** (UFRJ): uma aplicação, apresentação ou vídeo (15 a 20 min, com referências) que mostre uma aplicação de qualquer assunto da disciplina, avaliado pela profundidade matemática e pela ligação com o conteúdo. Também quer transformar o trabalho em portfólio profissional (repositório documentado). Quer evitar a Parte 2 (PCA, clusterização, K-means). Materiais enviados: Caderno CoCADa (Juliana, manuscrito), Apostila (Marcello), livro de Pereira e Paixão e Sugestões de Temas do professor.
@@ -159,3 +159,21 @@ Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conver
 8. A documentação GPT (20) e Histórico GPT (10) e o guia externo `portfolio_commits - GPT (6).md` foram atualizados. Guia fora do GitHub; os documentos contextuais poderão ser incluídos no commit documental de M6. Não criar commits de código durante a configuração se o código M5 já estiver publicado.
 
 Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (21).md` e `Historico_Conversa_CoCADa - GPT (11).md`.
+
+
+## 15. Atualização GPT (11) — M5 revalidado no Windows e preparação de M6
+
+Data: 17 dez. 2026 (horário de Brasília).
+
+1. O estudante confirmou a revalidação de M5 em Windows: `python --version` → `Python 3.12.10`; `python -m pytest -q` → `21 passed in 11.42s`; `python .\experiments\exp5_noise_robustness.py` executou e produziu os resultados esperados.
+2. EXP5 usa o phantom 5×5 com `k=2`, `A.shape=(80,25)`, `A.nnz=200`, posto-coluna completo 25, seed `20261216` e `alpha_GD=0.005`. O mesmo vetor de medições perturbadas foi usado por GD e QR em cada nível de ruído.
+3. Valores informados: `rho=0%`: razão de ruído 0, resíduo LS `2.031443172895e-09`, erro relativo da imagem `3.689724607175e-10`, 931 iterações GD, distância GD–QR `9.762095083251e-10`; `rho=1%`: razão 0.01, resíduo `7.404463409129e-02`, erro `9.248759453190e-03`, 931 iterações, distância `9.799942306865e-10`; `rho=5%`: razão 0.05, resíduo `3.702231704565e-01`, erro `4.624379742413e-02`, 932 iterações, distância `9.754308591724e-10`.
+4. `git status --short` mostrou `M results/exp5_noise_robustness.png` e `M results/exp5_noise_robustness.txt`. Essas alterações locais foram mantidas fora do pacote M6 e não devem ser descartadas ou incluídas acidentalmente.
+5. A consulta pública de 17 dez. mostrou o repositório com 21 commits; o README remoto ainda indicava M5 em validação, mas o `pyproject.toml` já publicava as dependências NumPy, SciPy, scikit-image e Matplotlib em versões fixadas. A checagem anterior que mostrava M2 foi tratada como captura desatualizada.
+6. As fontes bibliográficas foram revisitadas: livro de Pereira & Paixão, seção 1.1.5/Figura F7 (pp. impressas 11–12) e Exercício E5 (p. 78); Caderno CoCADa, pp. 18–21; Apostila de Teixeira, cap. 4, pp. 73–78.
+7. O conteúdo M6 foi preparado: README em português e inglês; deduções matemáticas PT/EN; referências; `CITATION.cff`; workflow do GitHub Actions para executar pytest com Python 3.12. O workflow está configurado, mas não foi executado pelo GitHub nesta conversa.
+8. O pacote complementar preserva a estrutura do repositório e contém também os novos documentos de contexto/histórico. O guia de commits atualizado é externo e deve permanecer fora do repositório.
+9. O próximo passo é aplicar e revisar o pacote M6, executar novamente `python -m pytest -q`, fazer o commit documental M6 e confirmar a execução verde do workflow após o push. Não usar `git add .`, pois os arquivos de resultado M5 permanecem modificados na cópia local.
+10. O prazo original do vídeo (16 dez. 2026) já passou. O estudante ainda não informou se a entrega foi feita; M7 permanece sem confirmação.
+
+**Próximos arquivos:** `Contexto_Trabalho_CoCADa - GPT (22).md` e `Historico_Conversa_CoCADa - GPT (12).md`.
