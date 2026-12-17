@@ -145,3 +145,17 @@ Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (18).md` e `Historico_Conver
 9. A suíte M1–M5 passou internamente com `21 passed`; todos os experimentos EXP1–EXP7 e o script auxiliar de M2 foram executados. O M5 ainda aguarda validação local do estudante.
 10. O pacote complementar é `tomografia-cocada-m5-update.zip`; o guia externo é `portfolio_commits - GPT (5).md`, que permanece fora do GitHub. Os commits recomendados são um documental (Contexto GPT19 e Histórico GPT9) e outro de implementação M5.
 11. Após o estudante validar/publicar M5, o próximo marco é M6 (documentação final) e depois M7 (apresentação e vídeo).
+
+
+## 14. Atualização GPT (10) — troca para Windows e revalidação de M5
+
+1. O estudante informou que M5 já havia sido validado no Linux Mint: 21 testes passaram, EXP5 executou corretamente e o repositório foi atualizado. Antes do M6, decidiu trocar para um computador Windows e repetir a validação neste ambiente.
+2. O estudante já instalou Python (versão mais recente disponível na máquina), Git e pip, e configurou nome e e-mail global do Git. As orientações devem partir desses fatos, sem repetir instalação de Git nem configuração de identidade.
+3. O ambiente virtual Linux não pode ser reutilizado no Windows. Deve-se clonar o repositório e criar um `.venv` Windows novo.
+4. Recomenda-se usar Python 3.12 estável (`py -3.12`) para reproduzir o ambiente previamente validado. `py -0p` lista os interpretadores instalados. Caso Python 3.12 não esteja instalado, instalá-lo lado a lado com a versão mais recente existente, sem desinstalar esta última.
+5. Sequência PowerShell: `git clone https://github.com/v-ambrizzi/tomografia-cocada.git`; `cd tomografia-cocada`; `git switch main`; `git pull --ff-only origin main`; conferir arquivos do M5; `py -3.12 -m venv .venv`; ativar com `\.venv\Scripts\Activate.ps1`; se bloqueado por ExecutionPolicy, usar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` apenas na sessão; `python -m pip install --upgrade pip`; `python -m pip install -e ".[dev]"`; `python -m pytest -q`; `python experiments/exp5_noise_robustness.py`.
+6. O check público da URL no turno mostrou README informando M2 e `pyproject.toml` com apenas NumPy, divergindo do estado M5 informado pelo estudante. Após o clone, conferir `src/tomo/noise.py`, `tests/test_noise.py` e `experiments/exp5_noise_robustness.py`, além das dependências `numpy`, `scipy`, `scikit-image`, `matplotlib`, e então decidir se a cópia está realmente em M5. Se arquivos estiverem ausentes, parar em vez de executar testes de M5 numa árvore incompleta; solicitar saída dos checks para reconciliar sem sobrescrever histórico.
+7. Resultado esperado: suíte integrada com 21 testes passando e EXP5 gerando relatório TXT e figura PNG. Repetir apenas os testes integrados e EXP5 é suficiente para revalidar M5; reexecutar os experimentos antigos é opcional.
+8. A documentação GPT (20) e Histórico GPT (10) e o guia externo `portfolio_commits - GPT (6).md` foram atualizados. Guia fora do GitHub; os documentos contextuais poderão ser incluídos no commit documental de M6. Não criar commits de código durante a configuração se o código M5 já estiver publicado.
+
+Próximos arquivos: `Contexto_Trabalho_CoCADa - GPT (21).md` e `Historico_Conversa_CoCADa - GPT (11).md`.

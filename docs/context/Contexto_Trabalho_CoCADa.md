@@ -664,3 +664,23 @@ Data: 16 dez. 2026 (horário de Brasília).
 13. **Estado:** M0–M4 concluídos e validados pelo estudante; M5 implementado e validado apenas no ambiente de desenvolvimento, aguardando execução pelo estudante no Linux Mint e publicação. Depois disso, avançar para M6 (documentação final bilíngue, referências, figuras e reprodutibilidade) e M7 (slides/roteiro/vídeo).
 
 **Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (20).md` e `Historico_Conversa_CoCADa - GPT (10).md`.
+
+
+---
+
+## Registro de atualização — GPT (20)
+
+### Reconfiguração do ambiente em Windows para revalidar M5
+
+Data: 17 dez. 2026 (horário de Brasília).
+
+1. O estudante confirmou que M5 já foi validado no ambiente anterior: 21 testes passaram, EXP5 foi executado corretamente e as alterações foram registradas no repositório. Antes de avançar para M6, deseja repetir a validação em um computador Windows.
+2. O estudante informou que já instalou Python (versão mais recente disponível na máquina), Git e pip; `git config --global user.name` e `user.email` já foram configurados. Não repetir a configuração da identidade Git.
+3. Orientação para o Windows: criar um ambiente virtual novo, pois `.venv` do Linux Mint não é portável. Recomenda-se Python 3.12 estável, comprovado no desenvolvimento anterior e adequado às versões fixadas no projeto. Verificar instalações com `py -0p` e `py -3.12 --version`; se 3.12 não estiver disponível, instalá-lo lado a lado com a versão mais nova, sem remover o Python já instalado.
+4. Procedimento Windows/PowerShell: clonar `https://github.com/v-ambrizzi/tomografia-cocada.git`, atualizar `main` com `git pull --ff-only origin main`, criar `.venv` com `py -3.12 -m venv .venv`, ativar com `\.venv\Scripts\Activate.ps1`, opcionalmente usar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` somente na sessão se a política impedir ativação, instalar `python -m pip install -e ".[dev]"`, executar `python -m pytest -q` e `python experiments/exp5_noise_robustness.py`.
+5. A versão pública do README e do `pyproject.toml` recuperada nesta resposta indicou estado M2 e somente NumPy como dependência, apesar do estudante informar que M5 está publicado. Tratar isso como divergência a conferir no clone real (pode ser snapshot/cache de publicação); verificar presença de `src/tomo/noise.py`, `tests/test_noise.py`, `experiments/exp5_noise_robustness.py` e a lista de dependências antes de instalar. Se esses arquivos estiverem ausentes, não tentar validar M5 na cópia M2: interromper e reconciliar o remoto/arquivos antes de prosseguir. Não usar `push --force` ou `reset --hard`.
+6. A validação integrada esperada é `21 passed`; o EXP5 deve produzir/atualizar `results/exp5_noise_robustness.txt` e `.png`, mantendo o experimento de N=5, k=2, matriz 80×25, nnz=200, posto-coluna completo 25, ruído relativo 0%, 1%, 5%, seed 20261216 e alpha 0.005. Os dois métodos (GD e QR) recebem a mesma medição ruidosa para cada nível.
+7. A identidade Git global já está configurada; não pedir ao estudante que repita `git config --global user.name/email`. O objetivo imediato é apenas criar ambiente limpo no Windows e revalidar M5, sem commits de código adicionais caso o repositório já contenha a implementação validada. O M6 só começa após a confirmação do estudante.
+8. Os documentos GPT (20), Histórico GPT (10) e o guia `portfolio_commits - GPT (6).md` registram este procedimento. O guia permanece externo, fora do repositório; os documentos de contexto podem ser incorporados ao commit documental de M6, não sendo necessário criar commit apenas por causa da troca de computador.
+
+**Próximas versões:** `Contexto_Trabalho_CoCADa - GPT (21).md` e `Historico_Conversa_CoCADa - GPT (11).md`.
